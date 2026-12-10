@@ -144,7 +144,9 @@ export function Scanner(props: {
             const aspect = v.videoWidth / (v.videoHeight || 1);
             scanRef.current = step(scanRef.current, lm, now, aspect, easy);
             setScan(scanRef.current);
-            draw(canvas, v, lm);
+            // The smoothed points the counter works on (calmer than the raw ones); raw as a fallback.
+            const shown = lm ? (scanRef.current.lmSmooth?.pts.length === lm.length ? scanRef.current.lmSmooth.pts : lm) : undefined;
+            draw(canvas, v, shown);
           }
           raf = requestAnimationFrame(loop);
         };
