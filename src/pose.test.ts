@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PRESENCE, SCANNABLE, STRETCH, STRETCH_FOCUS, STRETCH_POSES, STRETCH_POSE_MS, angle, bodyView, facing, initialScan, missingParts, scanAmount, scanSpec, settleView, step, trackStep, viewNeed, type Point, type RepTrack, type ScanState } from './pose';
+import { inverseQuarter, rotateLandmarks } from './orientation';
+import { PRESENCE, SCANNABLE, markShallow, resetForTurn, STRETCH, STRETCH_FOCUS, STRETCH_POSES, STRETCH_POSE_MS, angle, bodyView, facing, initialScan, missingParts, scanAmount, scanSpec, settleView, step, trackStep, viewNeed, type Point, type RepTrack, type ScanState } from './pose';
 
 /** 33 landmarks, all visible, with some overrides. */
 function pose(over: Record<number, readonly [number, number]>, visibility = 1): Point[] {
@@ -53,6 +54,53 @@ describe('geometry', () => {
 describe('push-ups', () => {
   const up = pose({ ...plankBody, ...armsStraight });
   const down = pose({ ...plankBody, ...armsBent });
+
+  /** Side view with the elbow bent to `deg` (upper arm turned towards the head, forearm straight down). */
+  const armsAt = (deg: number) => {
+    const phi = ((180 - deg) * Math.PI) / 180;
+    const e = [0.3 - 0.12 * Math.sin(phi), 0.5 + 0.12 * Math.cos(phi)] as const;
+    const w = [e[0], e[1] + 0.12] as const;
+    return pose({ ...plankBody, 13: e, 14: e, 15: w, 16: w });
+  };
+
+  it('counts down to about 110° at the elbow, but not half reps', () => {
+    const at105 = armsAt(105);
+    const s = run('pushups', [...times(up, 6), ...times(at105, 6), ...times(up, 6), ...times(at105, 6), ...times(up, 6)]);
+    expect(s.reps).toBe(2);
+    expect(s.shallowT).toBeUndefined();
+    const half = run('pushups', [...times(up, 6), ...times(armsAt(122), 6), ...times(up, 6), ...times(armsAt(122), 6), ...times(up, 6)]);
+    expect(half.reps).toBe(0);
+    expect(half.shallowT).toBeGreaterThan(0); // "Zu flach" hint
+    const tiny = run('pushups', [...times(up, 6), ...times(armsAt(140), 6), ...times(up, 6)]);
+    expect(tiny.reps).toBe(0);
+    expect(tiny.shallowT).toBeUndefined();
+  });
+
+  it('counts the same with the camera picture turned by 90° and turned back', () => {
+    const frames = [...times(up, 6), ...times(down, 6), ...times(up, 6), ...times(down, 6), ...times(up, 6)];
+    // the phone lies in landscape: the raw picture is turned; Scanner turns the landmarks back
+    const turned = frames.map((f) => rotateLandmarks(f, 3, 1).lm);
+    const upright = turned.map((f) => rotateLandmarks(f, inverseQuarter(3), 1).lm);
+    expect(run('pushups', upright).reps).toBe(2);
+  });
+
+  it('starts over after a turn but keeps what was counted', () => {
+    const s = run('pushups', [...times(up, 6), ...times(down, 6), ...times(up, 6)]);
+    expect(s.reps).toBe(1);
+    const r = resetForTurn(s);
+    expect(r).toMatchObject({ reps: 1, phase: 'unknown', lmSmooth: undefined, viewLock: undefined, dip: undefined });
+    expect(run('pushups', [...times(up, 6), ...times(down, 6), ...times(up, 6)]).reps).toBe(1);
+  });
+
+  it('marks shallow reps only from a top', () => {
+    const base = { ...initialScan('pushups'), lastT: 500 };
+    const atUp = { ...base, phase: 'up' as const };
+    expect(markShallow(atUp, atUp, 125, 130, 150).dip).toBe(125);
+    const dipped = { ...atUp, dip: 125 };
+    expect(markShallow(dipped, { ...dipped }, 155, 130, 150)).toMatchObject({ dip: undefined, shallowT: 500 });
+    expect(markShallow(dipped, { ...dipped, phase: 'down' }, 100, 130, 150).dip).toBeUndefined();
+    expect(markShallow(base, base, 125, 130, 150).dip).toBeUndefined(); // phase unknown
+  });
 
   it('counts full reps only', () => {
     // 0.6 s per phase (a rep of 1.2 s); faster, single-frame flips are no reps (see 'rep guards')
@@ -623,6 +671,21 @@ describe('push-ups head-on without hips, smoothing and the curl guard', () => {
     const downSide = pose({ ...plankBody, ...armsBent });
     const s = run('pushups', cycle(upSide, downSide, 3));
     expect(s).toMatchObject({ reps: 3, view: 'side' });
+  });
+
+  it('counts a 110° bend head-on, and a half rep only sets the "too shallow" hint', () => {
+    const bent110 = { nose: [0, 35, 128], shoulder: [18, 37, 148], elbow: [28, 26, 154], wrist: [22, 3, 150] } as const; // depth ~0.96
+    expect(run('pushups', film2(motion(up, bent110, 3))).reps).toBe(3);
+    expect(run('pushups', film2(motion(up, bent110, 3))).shallowT).toBeUndefined();
+    const half = { nose: [0, 38, 128], shoulder: [18, 42, 148], elbow: [26, 26, 152], wrist: [22, 3, 150] } as const; // ~1.07
+    const s = run('pushups', film2(motion(up, half, 2)));
+    expect(s.reps).toBe(0);
+    expect(s.shallowT).toBeGreaterThan(0);
+    // a tiny dip near the top is no rep and no hint either
+    const tiny = { nose: [0, 48, 129], shoulder: [18, 53, 149], elbow: [22, 29, 151], wrist: [22, 3, 150] } as const;
+    const t = run('pushups', film2(motion(up, tiny, 2)));
+    expect(t.reps).toBe(0);
+    expect(t.shallowT).toBeUndefined();
   });
 
   it('diamond push-ups head-on without hips: hands close together only', () => {

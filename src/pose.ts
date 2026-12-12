@@ -351,18 +351,21 @@ const PUSHUP_TOP = 1.5;
  * Depth = vertical shoulder-to-wrist distance in shoulder widths. With the phone looking straight
  * ahead this is (shoulder height - hand height) / shoulder width, whatever the phone's height: about
  * 1.5 with straight arms (arm length), about 0.75 with the elbows bent at 90° (shoulders about one
- * forearm above the hands) and about 0.35 with the chest near the floor. The old fixed "down below
- * 0.75" sat exactly at a 90° bend, so normal push-ups often never counted as "down". Now the
- * thresholds follow the player's own top (`top`, 1.2–1.8): down below 0.6 x top (0.9 at 1.5, a bend
- * of a bit less than 90°), up above 0.82 x top (1.23), so half reps (about 1.1) still do not count
- * and the gap keeps jitter from counting twice.
+ * forearm above the hands), about 1.0 at a 110° bend (0.75 + 0.75 x cos 70°) and about 0.35 with
+ * the chest near the floor. The old fixed "down below 0.75" sat exactly at a 90° bend, so normal
+ * push-ups often never counted as "down". Now the thresholds follow the player's own top (`top`,
+ * 1.2–1.8): down below 0.68 x top (1.02 at 1.5, an elbow bend of about 110°), up above 0.82 x top
+ * (1.23, about 130°), so half reps (about 1.07 and up) still do not count and the gap keeps jitter
+ * from counting twice. Going below 0.75 x top (1.13) and back up without reaching down sets the
+ * "too shallow" hint (see markShallow).
  *
  * Without the hips, standing and curling the arms looks alike (wrists below the shoulders, coming
  * up toward them). The difference: in a push-up the hands stay on the floor and the shoulders move;
  * in a curl the shoulders stay and the hands move. So, like the pull-up's `hang`, the hand and
  * shoulder positions are taken at the top, and a frame only counts while both wrists stay within
- * 0.35 shoulder widths of there; "down" also needs the shoulders to have dropped by at least 0.4
- * shoulder widths since the top (a 90° push-up drops them by about 0.75). Further checks: shoulders
+ * 0.35 shoulder widths of there; "down" also needs the shoulders to have dropped since the top by
+ * 0.27 x top, at most 0.4 shoulder widths (a 110° push-up drops them by about 0.5, a 90° one by about
+ * 0.75; at down the drop is 0.32 x top, so a low top of 1.2 still fits). Further checks: shoulders
  * roughly level (tilt < 25°) and the hands below the shoulders and not above the elbows (by more than
  * 0.1 shoulder widths). Elbows flaring out could back this up, but head-on the arm is foreshortened
  * and MediaPipe's elbow is unreliable there, so it is not used.
@@ -378,7 +381,7 @@ function frontPushupStep(state: ScanState, base: ScanState, lm: Point[], aspect:
   const shoulderY = avg(ls.y, rs.y);
   const depth = (avg(lw.y, rw.y) - shoulderY) / scale;
   const top = Math.min(1.8, Math.max(1.2, ref?.top ?? PUSHUP_TOP));
-  const [down, up] = [0.6 * top, 0.82 * top];
+  const [down, up] = [FRONT_DOWN * top, FRONT_UP * top];
 
   const level = tilt(ls, rs, aspect) < 25;
   const handsDown = ([[ls, le, lw], [rs, re, rw]] as const).every(([s, e, w]) => w.y > s.y && w.y > e.y - 0.1 * scale);
@@ -390,13 +393,13 @@ function frontPushupStep(state: ScanState, base: ScanState, lm: Point[], aspect:
   if (!(level && handsDown && hipsOk && narrow)) return next;
 
   // Learn from this frame (in the push-up position only). The top jumps up fast and sinks slowly,
-  // and only from frames with fairly straight arms, so the way down hardly pulls it.
+  // and only from frames near the top (above 0.88 x top), so the way down does not pull it.
   const hands = ref?.hands;
   const still = !hands || (dist(lw, hands.l, aspect) < 0.35 * scale && dist(rw, hands.r, aspect) < 0.35 * scale);
-  const dropped = !!hands && (shoulderY - hands.shoulderY) / scale > 0.4;
+  const dropped = !!hands && (shoulderY - hands.shoulderY) / scale > Math.min(0.4, 0.27 * top);
   const atTop = depth >= 0.92 * top;
   const learnedTop =
-    depth < 1.1 ? ref?.top : ref?.top === undefined ? depth : depth > ref.top ? ref.top + 0.3 * (depth - ref.top) : depth > 0.75 * ref.top ? ref.top + 0.03 * (depth - ref.top) : ref.top;
+    depth < 1.1 ? ref?.top : ref?.top === undefined ? depth : depth > ref.top ? ref.top + 0.3 * (depth - ref.top) : depth > 0.88 * ref.top ? ref.top + 0.03 * (depth - ref.top) : ref.top;
   const pushRef: PushupRef = {
     sw: !ref ? sw : atTop ? ref.sw + 0.2 * (sw - ref.sw) : ref.sw,
     top: learnedTop,
@@ -405,7 +408,31 @@ function frontPushupStep(state: ScanState, base: ScanState, lm: Point[], aspect:
   if (!still) return { ...next, pushRef };
   // Without the shoulders going down, the depth may not reach "down" (curling hands toward them).
   const v = dropped ? depth : Math.max(depth, down);
-  return hysteresis({ ...next, inPosition: true, pushRef }, v, down, up);
+  const counted = hysteresis({ ...next, inPosition: true, pushRef }, v, down, up);
+  return markShallow(state, counted, v, FRONT_PARTIAL * top, up);
+}
+
+/** Head-on push-up thresholds, as shares of the player's top (see frontPushupStep). */
+const FRONT_DOWN = 0.68;
+const FRONT_UP = 0.82;
+/** Halfway between up and down: going below it and back up without reaching down is "too shallow". */
+const FRONT_PARTIAL = 0.75;
+/** Push-ups from the side: elbow angle down below 110° (about Leo's real depth), up above 150°. */
+const SIDE_DOWN = 110;
+const SIDE_UP = 150;
+const SIDE_PARTIAL = 130;
+
+/**
+ * The "too shallow" hint for push-ups: after a top ('up'), the lowest `value` is kept in `dip`
+ * while it is below `partial`; coming back above `upAbove` without having reached 'down' sets
+ * `shallowT` to this frame's time (the UI shows "Zu flach" for a moment). Nothing is counted.
+ * `prev` is the state before this frame, `next` after the shared counter (hysteresis).
+ */
+export function markShallow(prev: ScanState, next: ScanState, value: number, partial: number, upAbove: number): ScanState {
+  if (next.phase !== 'up' || prev.phase !== 'up') return next.dip === undefined ? next : { ...next, dip: undefined };
+  if (value > upAbove) return next.dip === undefined ? next : { ...next, dip: undefined, shallowT: next.lastT ?? 0 };
+  if (value < partial) return { ...next, dip: Math.min(next.dip ?? value, value) };
+  return next;
 }
 
 /**
@@ -603,6 +630,10 @@ export interface ScanState {
   track?: Omit<RepTrack, 'phase'>;
   // the stable view (see settleView)
   viewLock?: ViewLock;
+  // push-ups: the lowest value since the last top while it was clearly below it but not yet 'down',
+  // and the time of the last rep that came back up without reaching 'down' (see markShallow)
+  dip?: number;
+  shallowT?: number;
   // jump squats: image height of the floor under the feet (mean ankle y, follows slowly; see step)
   floor?: number;
   // exercises where the hands hold on (bar, bench, floor) and the body moves: where the near wrist
@@ -882,7 +913,17 @@ const VIEW_RESET: Partial<ScanState> = {
   pushRef: undefined,
   plankRef: undefined,
   support: undefined,
+  dip: undefined,
 };
+
+/**
+ * The camera picture was turned (the phone was rotated, see orientation.ts): the landmarks jump to
+ * other places, so the smoothing, the view and everything measured in the old picture start over.
+ * What was counted (reps, hold time, stretch progress) is kept.
+ */
+export function resetForTurn(state: ScanState): ScanState {
+  return { ...state, ...VIEW_RESET, lmSmooth: undefined, viewLock: undefined, view: undefined, missing: undefined, wrongView: undefined };
+}
 
 /** Exercises that run another exercise's detector: chin-ups like pull-ups, the easy kneeraises and jump squats. */
 function alias(id: string, easy: boolean): string {
@@ -954,7 +995,7 @@ export function step(state: ScanState, lm: Point[] | undefined, t: number, aspec
   // Another view is showing up (not yet taken over): this frame is judged in the old view's terms,
   // so it may neither count nor move the counters; the UI hints still come through.
   const frozen: Partial<ScanState> = viewLock.cand
-    ? { reps: cur.reps, phase: cur.phase, track: cur.track, arms: cur.arms, legs: cur.legs, holdMs: cur.holdMs, poseMs: cur.poseMs, poseIndex: cur.poseIndex, poseName: cur.poseName, inPosition: false }
+    ? { reps: cur.reps, phase: cur.phase, track: cur.track, dip: cur.dip, shallowT: cur.shallowT, arms: cur.arms, legs: cur.legs, holdMs: cur.holdMs, poseMs: cur.poseMs, poseIndex: cur.poseIndex, poseName: cur.poseName, inPosition: false }
     : {};
   return { ...out, ...frozen, exerciseId: state.exerciseId };
 }
@@ -999,10 +1040,11 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const miss = need([s.shoulder, s.elbow, s.wrist, s.hip]);
       if (miss.length) return lost(miss, { view });
       // Only count with the body roughly horizontal, so arm bends while standing do not count.
+      // Down below 110° at the elbow, up above 150° (SIDE_DOWN, SIDE_UP); shallower dips only set the hint.
       const flat = tilt(P(s.shoulder), P(s.hip), aspect) < 45;
       const a = ema(angle(P(s.shoulder), P(s.elbow), P(s.wrist), aspect));
       const next = { ...base, bodyVisible: true, smooth: a, view };
-      return flat ? hysteresis(next, a, 100, 150) : next;
+      return flat ? markShallow(state, hysteresis(next, a, SIDE_DOWN, SIDE_UP), a, SIDE_PARTIAL, SIDE_UP) : next;
     }
     case 'squats':
     case 'lunges': {

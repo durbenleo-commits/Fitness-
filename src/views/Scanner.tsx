@@ -8,12 +8,14 @@ import {
   STRETCH_POSES,
   STRETCH_POSE_MS,
   initialScan,
+  resetForTurn,
   scanAmount,
   scanSpec,
   step,
   type Point,
   type ScanState,
 } from '../pose';
+import { cameraTurn, debounceQuarter, initialTurnState, inverseQuarter, rotateLandmarks, stepRoll, type TurnState } from '../orientation';
 import { Icon } from './Icons';
 import { useBackClose } from './overlayStack';
 import { fmtTime } from './ui';
@@ -52,6 +54,17 @@ function loadLandmarker(): Promise<PoseLandmarker> {
 
 type Status = 'loading' | 'running' | 'error';
 
+/** How long the "too shallow" hint stays after a push-up that did not go deep enough. */
+const SHALLOW_HINT_MS = 2000;
+
+/** The screen's own rotation in degrees (0 while the app stays in portrait). */
+function screenAngle(): number {
+  const a = typeof screen !== 'undefined' ? screen.orientation?.angle : undefined;
+  if (typeof a === 'number') return a;
+  const legacy = (window as { orientation?: unknown }).orientation;
+  return typeof legacy === 'number' ? legacy : 0;
+}
+
 /**
  * Full-screen camera proof. `exerciseId` is a scan id: an exercise from SCANNABLE, the
  * stretch routine (STRETCH) or presence mode (PRESENCE). `target` is in the scan's own
@@ -89,6 +102,44 @@ export function Scanner(props: {
   const [error, setError] = useState('');
   const [facing, setFacing] = useState<'user' | 'environment'>('user');
   const finished = useRef(false);
+  // Device roll from gravity (see orientation.ts): the phone may stand or lie in landscape while the
+  // app stays in portrait; then the camera picture is turned and the landmarks are turned back.
+  const rollRef = useRef<TurnState>(initialTurnState());
+  // The net turn goes through the same 500 ms debounce, so OS auto-rotate and gravity never reset twice.
+  const turnRef = useRef<TurnState>(initialTurnState());
+  const angleRef = useRef(screenAngle());
+
+  useEffect(() => {
+    // Read the screen angle only when it changes, not every frame.
+    const update = () => {
+      angleRef.current = screenAngle();
+    };
+    update();
+    const so = typeof screen !== 'undefined' ? screen.orientation : undefined;
+    if (so?.addEventListener) so.addEventListener('change', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      so?.removeEventListener?.('change', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof DeviceMotionEvent === 'undefined') return;
+    // iOS asks for permission first (needs a tap); without it the picture is simply taken as upright.
+    if (typeof (DeviceMotionEvent as unknown as { requestPermission?: unknown }).requestPermission === 'function') return;
+    let g: { x: number; y: number; z: number } | null = null;
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.accelerationIncludingGravity;
+      if (a?.x == null || a.y == null) return;
+      const z = a.z ?? 0;
+      // low-pass: keeps gravity, drops the shaking of the exercise
+      g = g ? { x: g.x + 0.2 * (a.x - g.x), y: g.y + 0.2 * (a.y - g.y), z: g.z + 0.2 * (z - g.z) } : { x: a.x, y: a.y, z };
+      rollRef.current = stepRoll(rollRef.current, g.x, g.y, g.z, performance.now());
+    };
+    window.addEventListener('devicemotion', onMotion);
+    return () => window.removeEventListener('devicemotion', onMotion);
+  }, []);
 
   const counted = base + scanAmount(scan);
   const amount = max ? Math.min(counted, max) : counted;
@@ -142,10 +193,18 @@ export function Scanner(props: {
               lm = res.landmarks[0]?.map((p) => ({ x: p.x, y: p.y, visibility: p.visibility }));
             });
             const aspect = v.videoWidth / (v.videoHeight || 1);
-            scanRef.current = step(scanRef.current, lm, now, aspect, easy);
+            // Turn the picture's landmarks upright (phone in landscape, app in portrait).
+            const prevTurn = turnRef.current.q;
+            turnRef.current = debounceQuarter(turnRef.current, cameraTurn(rollRef.current.q, angleRef.current, facing === 'user'), now);
+            const turn = turnRef.current.q;
+            if (turn !== prevTurn) scanRef.current = resetForTurn(scanRef.current);
+            const upright = lm ? rotateLandmarks(lm, turn, aspect) : { lm: undefined, aspect: turn % 2 ? 1 / aspect : aspect };
+            scanRef.current = step(scanRef.current, upright.lm, now, upright.aspect, easy);
             setScan(scanRef.current);
-            // The smoothed points the counter works on (calmer than the raw ones); raw as a fallback.
-            const shown = lm ? (scanRef.current.lmSmooth?.pts.length === lm.length ? scanRef.current.lmSmooth.pts : lm) : undefined;
+            // The smoothed points the counter works on (calmer than the raw ones), turned back onto the
+            // video so the skeleton lines up with it; raw as a fallback.
+            const smoothed = scanRef.current.lmSmooth?.pts;
+            const shown = lm ? (smoothed?.length === lm.length ? rotateLandmarks(smoothed, inverseQuarter(turn), upright.aspect).lm : lm) : undefined;
             draw(canvas, v, shown);
           }
           raf = requestAnimationFrame(loop);
@@ -226,7 +285,9 @@ export function Scanner(props: {
                 : 'Geh in Position'
             : scan.phase === 'down'
               ? 'Und wieder hoch'
-              : 'Los geht’s';
+              : scan.shallowT !== undefined && scan.lastT !== null && scan.lastT - scan.shallowT < SHALLOW_HINT_MS
+                ? 'Zu flach – tiefer runter'
+                : 'Los geht’s';
 
   const viewLabel = (v: string | undefined) => (v === 'side' ? 'Nur von der Seite' : v === 'front' ? 'Nur von vorne' : 'Geht von der Seite und von vorne');
   const wrongShown = !!scan.wrongView && !done;
