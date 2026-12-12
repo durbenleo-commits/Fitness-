@@ -34,6 +34,14 @@ Kamera und Health Connect lassen sich nur auf dem echten Handy prüfen.
 - **Seitenfoto**: Rückkamera im WebView (getUserMedia mit `facingMode: environment`) und der Ersatz über die
   System-Kamera (`<input capture>`) auf dem Handy ausprobieren. Ist das 320 px breite Foto lesbar genug als Nachweis?
 - Unterarmstütz und Liegestütze von vorne (Handy vor dem Kopf) auf dem Handy testen.
+- **Liegestütze, neu (nur im Browser und mit erfundenen Körperpunkten getestet):**
+  - Handy quer (App bleibt hochkant): Die App liest die Lage aus dem Beschleunigungssensor (`src/orientation.ts`) und
+    dreht die Körperpunkte vor dem Zählen gerade. Prüfen: Handy quer vor dem Kopf, beide Richtungen, Front- und
+    Rückkamera. Zählt es alle Wiederholungen, wechselt „Von vorne / Von der Seite erkannt“ nicht mehr hin und her?
+    Liegt das Handy flach, bleibt die letzte Lage. iPhone (Bewegungssensor braucht Erlaubnis) wird übersprungen.
+  - Tiefe etwas milder: von der Seite reicht ein Ellbogen unter 110° (vorher 100°), von vorne etwa 110° (0,68 × eigene
+    Höhe oben, vorher 0,6). Halbe Wiederholungen zählen weiter nicht, zeigen aber kurz „Zu flach – tiefer runter“.
+    Prüfen, ob Leos Wiederholungen jetzt zählen und halbe sicher nicht.
 - Neue Frontansichten testen: Kniebeugen, Ausfallschritte, Wandsitzen, Bizepsbeugen, Hockstrecksprünge, Klimmzüge
   (jetzt Kinn über die Stange).
 - Hinweise „Dreh dich zur Seite“ / „frontal“ prüfen.
