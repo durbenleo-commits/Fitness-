@@ -1710,3 +1710,19 @@ button.node-text { cursor: pointer; }
 .exercises .quest-list li.locked { background: none; box-shadow: none; }
 .exercises .field > span, .exercises .field > legend { margin-left: 1rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--chalk-dim); }
 .exercises .field > .small-text { margin: 0 0 0 1rem; }
+
+/* Reminder times in the settings */
+.reminder-times { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.reminder-times li { display: flex; align-items: center; gap: 0.6rem; }
+.reminder-times input[type='time'] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.95rem;
+  background: var(--edge);
+  border: 0;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.reminders > .secondary { flex: none; align-self: flex-start; }

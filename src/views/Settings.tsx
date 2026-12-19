@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { OWN_BUILD, checkForUpdate } from '../updateCheck';
-import { DIFFICULTY_LABEL, QUEST_POOL, isGameState, readingOn, toDateKey, type Difficulty } from '../game';
+import { DIFFICULTY_LABEL, MAX_REMINDER_TIMES, QUEST_POOL, isGameState, readingOn, reminderTimesOf, remindersOn, toDateKey, type Difficulty } from '../game';
 import type { Game } from '../store';
 import { SCANNABLE, STRETCH } from '../pose';
 import { Icon } from './Icons';
@@ -57,6 +57,8 @@ export function SettingsView({ game }: { game: Game }) {
       <VariantsSection game={game} />
 
       <ReadingSection game={game} />
+
+      <RemindersSection game={game} />
 
       <ProofSection />
 
@@ -244,6 +246,91 @@ function ReadingSection({ game }: { game: Game }) {
           <small>Jeden Tag ein paar Seiten. Nachweis ist ein Foto der Seite, bis zu der du gekommen bist. Bringt Intelligenz.</small>
         </span>
       </label>
+    </div>
+  );
+}
+
+/** A free time for "Zeit hinzufügen": an hour after the last one, else the first free full hour from 8:00. */
+function nextFreeTime(times: string[]): string {
+  const pad = (h: number) => `${String(h).padStart(2, '0')}:00`;
+  const last = times.length ? Number(times[times.length - 1].slice(0, 2)) : 7;
+  for (const h of [last + 1, ...Array.from({ length: 16 }, (_, i) => i + 8)]) {
+    if (h <= 23 && !times.includes(pad(h))) return pad(h);
+  }
+  return '07:00';
+}
+
+function RemindersSection({ game }: { game: Game }) {
+  const profile = game.state.profile;
+  const on = remindersOn(profile);
+  const times = reminderTimesOf(profile);
+  const { permission, setOn, setTimes } = game.reminders;
+  // while a time is being edited the rows keep their order; the saved list is sorted on blur
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const rows = draft ?? times;
+
+  const change = (i: number, value: string) => {
+    const next = rows.map((t, j) => (j === i ? value : t));
+    setDraft(next);
+    setTimes(next);
+  };
+
+  return (
+    <div className="field reminders">
+      <span>Erinnerungen</span>
+      <label className="check">
+        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} />
+        <span>
+          Erinnern, wenn Pflicht-Quests offen sind
+          <small>Kommt nur, wenn deine Pflicht noch nicht erledigt ist.</small>
+        </span>
+      </label>
+      {on && (
+        <>
+          <ul className="reminder-times">
+            {rows.map((t, i) => (
+              <li key={i}>
+                <input
+                  type="time"
+                  value={t}
+                  aria-label={`Erinnerung ${i + 1}`}
+                  onChange={(e) => change(i, e.target.value)}
+                  onBlur={() => setDraft(null)}
+                />
+                <button
+                  type="button"
+                  className="icon-link"
+                  aria-label={`Erinnerung um ${t} entfernen`}
+                  onClick={() => {
+                    setDraft(null);
+                    setTimes(rows.filter((_, j) => j !== i));
+                  }}
+                >
+                  <Icon name="close" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {times.length === 0 && <p className="small-text">Keine Zeit eingestellt, also auch keine Erinnerung.</p>}
+          <button
+            type="button"
+            className="secondary"
+            disabled={times.length >= MAX_REMINDER_TIMES}
+            onClick={() => {
+              setDraft(null);
+              setTimes([...times, nextFreeTime(times)]);
+            }}
+          >
+            {times.length >= MAX_REMINDER_TIMES ? `Höchstens ${MAX_REMINDER_TIMES} Zeiten` : 'Zeit hinzufügen'}
+          </button>
+          {permission === 'denied' && (
+            <p className="error" role="alert">
+              Benachrichtigungen sind blockiert. Erlaube sie in den Android-Einstellungen unter Apps → Questfit → Benachrichtigungen.
+            </p>
+          )}
+          {permission === 'unsupported' && <p className="small-text">Erinnerungen kommen nur in der Android-App, nicht in der Browser-Version.</p>}
+        </>
+      )}
     </div>
   );
 }

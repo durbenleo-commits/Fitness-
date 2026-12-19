@@ -82,6 +82,14 @@ Kamera und Health Connect lassen sich nur auf dem echten Handy prüfen.
 - **Cover-Foto**: Neues Buch mit Cover (Rückkamera, Ersatz über System-Kamera), Cover ändern/entfernen unter „Buch bearbeiten“.
   Erkennt man das Buch auf dem 320-px-Bild in den Werten?
 - Letzte Seite eintragen → Frage „Buch als fertig markieren?“ auf dem Handy durchspielen.
+- **Erinnerungen (neu, nur mit Tests und im Browser geprüft, Benachrichtigungen selbst gar nicht):** Beim ersten Start fragt
+  Android nach der Erlaubnis für Benachrichtigungen. Prüfen: Kommt die Frage? Kommen die Erinnerungen zu den eingestellten
+  Zeiten (Standard 12:00, 17:00, 20:30; ein paar Minuten später ist normal, keine exakten Wecker)? Stimmt der Text („Noch offen: …“,
+  Serie)? Nach erledigter Pflicht: keine weiteren Erinnerungen heute, schon gezeigte verschwinden. Nach „Erlaubnis verweigern“
+  zeigt Einstellungen → Erinnerungen einen Hinweis. Kommen sie auch nach einem Neustart des Handys und an Tagen, an denen
+  die App nicht geöffnet wurde? Das Symbol in der Statusleiste (Flamme) ansehen. Bekannte Grenze: Schritte gleichen sich nur bei
+  offener App ab, eine Erinnerung kann also noch „Schritte“ nennen. Der APK-Build mit dem neuen Plugin
+  (`@capacitor/local-notifications`, Kotlin) lief nur in GitHub Actions, nicht lokal.
 
 ## Neu (Calisthenics, leichte Versionen, Animationen, Update-Meldung) – auf dem Handy prüfen
 

@@ -34,6 +34,8 @@ Leo schreibt Deutsch. App-Texte sind Deutsch; Code, Kommentare und Commits auf E
   Bringt das Attribut Intelligenz (Klasse „Gelehrter“).
 - Leichtere Varianten (Knie-Liegestütze, Australische Klimmzüge …) über `Profile.easyVariants`; die Kamera prüft dann die
   leichtere Ausführung.
+- Erinnerungen: Benachrichtigungen zu einstellbaren Zeiten (Standard 12:00, 17:00, 20:30), nur solange die Pflicht offen ist.
+  Die App plant 7 Tage im Voraus und plant bei jeder Änderung neu (kein Hintergrund-JS auf Android).
 - Offene Punkte und nächste Schritte stehen in `OFFEN.md`.
 
 ## Technik
@@ -76,6 +78,8 @@ src/pose.ts          Wiederholungen, Halten, Dehn-Routine und Kamera-Zeit aus K�
 src/achievements.ts  Erfolge
 src/store.ts         React-State, Speichern, Health-Connect-Abgleich
 src/health.ts        Brücke zu Health Connect (nur Android)
+src/reminders.ts     Erinnerungen planen: Zeiten, Texte, feste IDs, nur wenn die Pflicht offen ist (rein, getestet)
+src/notifications.ts Brücke zu Android-Benachrichtigungen (@capacitor/local-notifications, im Browser ohne Wirkung)
 src/views/           Bildschirme: Today, Arena, Stats, Achievements, Settings, Scanner, Reading, Onboarding, ui
 src/App.tsx          Tabs Heute / Arena / Menü. Menü (views/Hub.tsx) öffnet Unterseiten per history.pushState
                      (Zurück-Knopf oben, Browser-Zurück und Android-Zurück über @capacitor/app führen zurück zum Menü)

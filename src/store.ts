@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { ensureBattles, logDamage, settleBattles, undoDamage, type Battle } from './battle';
 import {
   acknowledgeUnlocks,
@@ -9,6 +10,8 @@ import {
   dayOutdated,
   rebuildDay,
   emptyState,
+  isCleared,
+  normalizeReminderTimes,
   isGameState,
   levelFromXp,
   normalize,
@@ -27,6 +30,13 @@ import {
   type QuestTemplate,
 } from './game';
 import { connectHealth, fetchHealthDays, healthSupported } from './health';
+import {
+  notificationPermission,
+  notificationsSupported,
+  requestNotificationPermission,
+  scheduleReminders,
+  type NotifyPermission,
+} from './notifications';
 import { proofFor } from './proof';
 import {
   logPages as logPagesIn,
@@ -38,6 +48,7 @@ import {
   type LogPagesResult,
   type UpdateBookResult,
 } from './reading';
+import { planReminders } from './reminders';
 
 const KEY = 'questfit.state.v1';
 
@@ -150,6 +161,50 @@ export function useGame(today: string) {
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [state.health.connected, syncHealth]);
+
+  // Reminders: no JS runs in the background, so the next days are planned ahead and replanned after
+  // every change (debounced), when the app comes back to the foreground, and at start (a new day).
+  const [notifyPermission, setNotifyPermission] = useState<NotifyPermission>(notificationsSupported() ? 'prompt' : 'unsupported');
+  const replanReminders = useCallback(() => {
+    const s = stateRef.current;
+    scheduleReminders(planReminders(s, new Date()), isCleared(s.days[toDateKey(new Date())]));
+  }, []);
+
+  useEffect(() => {
+    const t = window.setTimeout(replanReminders, 1000);
+    return () => window.clearTimeout(t);
+  }, [state, today, notifyPermission, replanReminders]);
+
+  // At start (and after onboarding) with reminders on: ask once for the permission if Android still may ask.
+  const hasProfile = !!state.profile;
+  const remindersWanted = state.profile?.reminders !== false;
+  useEffect(() => {
+    if (!notificationsSupported() || !hasProfile) return;
+    (remindersWanted ? requestNotificationPermission() : notificationPermission()).then(setNotifyPermission);
+  }, [hasProfile, remindersWanted]);
+
+  useEffect(() => {
+    if (!notificationsSupported()) return;
+    const sub = CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (!isActive) return;
+      notificationPermission().then(setNotifyPermission); // may have changed in Android settings
+      replanReminders();
+    });
+    return () => {
+      sub.then((h) => h.remove());
+    };
+  }, [replanReminders]);
+
+  /** Switch reminders on or off. Switching on asks for the notification permission if needed. */
+  const setReminders = useCallback(async (on: boolean) => {
+    setState((s) => (s.profile ? { ...s, profile: { ...s.profile, reminders: on } } : s));
+    if (on && notificationsSupported()) setNotifyPermission(await requestNotificationPermission());
+  }, []);
+
+  /** Replace the reminder times (cleaned: valid, sorted, no duplicates, at most five). */
+  const setReminderTimes = useCallback((times: string[]) => {
+    setState((s) => (s.profile ? { ...s, profile: { ...s.profile, reminderTimes: normalizeReminderTimes(times) } } : s));
+  }, []);
 
   const connect = useCallback(async () => {
     const res = await connectHealth();
@@ -349,6 +404,7 @@ export function useGame(today: string) {
     hit,
     undoHit,
     health: { supported: healthSupported(), syncing, error: healthError, connect, disconnect, sync: syncHealth },
+    reminders: { permission: notifyPermission, setOn: setReminders, setTimes: setReminderTimes },
     startGame,
     completeQuest,
     uncheckQuest,
