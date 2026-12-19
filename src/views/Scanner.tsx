@@ -150,14 +150,14 @@ export function Scanner(props: {
   const done = max ? doubled : reached; // finishes by itself
   const goal = max && reached ? max : target; // what the count is shown against
 
-  const finish = useCallback(
-    (value: number) => {
-      if (finished.current) return;
-      finished.current = true;
-      onDone(value);
-    },
-    [onDone],
-  );
+  // onDone is usually an inline function: keep it in a ref so `finish` (and the done effect) stays stable
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const finish = useCallback((value: number) => {
+    if (finished.current) return;
+    finished.current = true;
+    onDoneRef.current(value);
+  }, []);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -249,7 +249,8 @@ export function Scanner(props: {
     if (reached && !wasReached.current && !done) {
       navigator.vibrate?.([60, 40, 60]);
       if (sound) playGoal();
-      chimed.current = true;
+      // only cover the rep counter's next run if that rep was counted in this same update
+      chimed.current = scan.reps > lastReps.current;
     }
     wasReached.current = reached;
   }, [reached, done, sound]);
@@ -279,7 +280,7 @@ export function Scanner(props: {
   }, [scan.poseIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Time-based exercises: a soft tick every full 10 seconds.
-  const lastTick = useRef(0);
+  const lastTick = useRef(Math.floor(amount / 10));
   useEffect(() => {
     if (!timed || presence || stretch) return;
     const tens = Math.floor(amount / 10);

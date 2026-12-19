@@ -215,7 +215,7 @@ function SoundSection({ game }: { game: Game }) {
         <input type="checkbox" checked={profile.scanSound !== false} onChange={(e) => game.updateProfile({ scanSound: e.target.checked })} />
         <span>
           Ton beim Zählen
-          <small>Kurzer Ton bei jeder Wiederholung</small>
+          <small>Töne bei Wiederholungen, Ziel und Haltezeit</small>
         </span>
       </label>
     </div>
