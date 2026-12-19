@@ -42,6 +42,35 @@ Kamera und Health Connect lassen sich nur auf dem echten Handy prüfen.
   - Tiefe etwas milder: von der Seite reicht ein Ellbogen unter 110° (vorher 100°), von vorne etwa 110° (0,68 × eigene
     Höhe oben, vorher 0,6). Halbe Wiederholungen zählen weiter nicht, zeigen aber kurz „Zu flach – tiefer runter“.
     Prüfen, ob Leos Wiederholungen jetzt zählen und halbe sicher nicht.
+- **Hampelmänner, neu (nur mit erfundenen Körperpunkten getestet):** Die App merkt sich, wie weit Leo die Beine
+  öffnet. „Zu“ gilt jetzt auch bei hüftbreitem Stand (unter 70 % der eigenen Öffnung, mindestens 1,1 Schulterbreiten),
+  „Auf“ braucht weiter beide Hände über den Schultern und die Füße über 1,4 Schulterbreiten, und die Füße müssen
+  mindestens 0,4 Schulterbreiten weiter auseinander sein als zuletzt in der „Zu“-Haltung (Arme wedeln im mittelbreiten
+  Stand nach weiten Hampelmännern zählt nicht). Schnelle Hampelmänner
+  zählen schon mit einem Bild in der offenen Haltung (mindestens 0,25 s pro Wiederholung), Füße dürfen beim Sprung
+  etwas unscharf sein, schnelle Arme werden nicht mehr als Ausreißer zurückgehalten. Nur Arme oder nur Beine zählen
+  nicht. Prüfen: Zählt jetzt jede Wiederholung, auch schnell und mit wenig Kraft? Zählt Armewedeln sicher nicht?
+- **Beinheben liegend von vorne, neu (nur mit erfundenen Körperpunkten getestet):** Handy vor die Füße auf den Boden
+  (etwa 1,5–2 m, leicht erhöht). Gezählt wird, wie weit die Füße über die Hüfte steigen (der tiefere Fuß zählt, ein
+  Bein allein reicht nicht), gemessen an Leos eigener höchster Stelle. Leichte Variante: Knie gebeugt, Füße vom Boden.
+  Im Stehen oder Sitzen zählt nichts. Von den Füßen aus strenger (Beine kommen auf die Kamera zu, 45° sieht fast wie
+  ganz oben aus): die Füße müssen 93 % der eigenen höchsten Stelle erreichen (vom Kopf aus 80 %). Halbe Beinheber
+  (40–50°) zählen nach ganzen nicht mehr; macht man von Anfang an nur halbe, misst die App sie an sich selbst (bekannte
+  Grenze). Verdecken die hochgestreckten Beine kurz die Hüfte, nimmt die App bis 1,5 s die zuletzt gesehene Hüfthöhe.
+  Prüfen: Zählt es zuverlässig, auch mit dem Handy am Kopf? Halbe von den Füßen sicher nicht? Von der Seite wie vorher.
+- **Kniebeugen doppelt gezählt, behoben (nur mit erfundenen Körperpunkten getestet):** Ursache war wohl ein kurzer
+  Messfehler unten in der Hocke (von der Seite nimmt MediaPipe kurz das verdeckte Bein und schätzt es gestreckt, von vorne
+  wirken die Schultern schmaler oder die Hüfte zu hoch). Das zählte schon als „wieder oben“, das echte Aufstehen dann
+  noch einmal. Jetzt endet eine Wiederholung erst, wenn Hüfte und Schultern wirklich mindestens halb wieder oben sind
+  (gemessen an der Höhe beim letzten Bild oben, so zählt es auch, wenn Leo vor der ersten Kniebeuge nach hinten geht;
+  ein Messfehler unten darf bis 2,5 s dauern).
+  Gilt auch für Liegestütze, Ausfallschritte, Sprungkniebeugen, Pistol Squats und Split Squats. Prüfen: Jede Kniebeuge
+  genau einmal, auch langsam mit Pause unten?
+- **Andere Handys und andere Menschen (nur mit erfundenen Körperpunkten getestet):** Glätten und Lernen laufen jetzt nach
+  Zeit statt nach Bildern (gleich bei 8–30 Bildern pro Sekunde und bei Rucklern). Kurze Oberschenkel, kurze Arme mit
+  breiten Schultern und lange Arme mit schmalen Schultern werden jetzt erkannt (Liegestütze von vorne, Kniebeugen von
+  vorne). Getestet mit Kind, groß, ±20 % Beine/Arme/Schultern/Rumpf, nah/fern, gespiegelt, Hoch- und Querformat.
+  Prüfen: auf einem zweiten Handy und mit einer anderen Person.
 - Neue Frontansichten testen: Kniebeugen, Ausfallschritte, Wandsitzen, Bizepsbeugen, Hockstrecksprünge, Klimmzüge
   (jetzt Kinn über die Stange).
 - Hinweise „Dreh dich zur Seite“ / „frontal“ prüfen.

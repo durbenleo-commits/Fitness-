@@ -1868,3 +1868,469 @@ describe('nobody in the picture', () => {
     }
   });
 });
+
+describe('jumping jacks: fast, hip-width and partial moves', () => {
+  /** Between standing (t = 0) and open (t = 1); `closedLat` = ankle distance from the middle when closed. */
+  const jack = (t: number, closedLat = 12): Skel => ({
+    ...STAND,
+    elbow: sym(20 + 20 * t, 0, 115 + 55 * t),
+    wrist: sym(20 + 30 * t, 3 - 3 * t, 88 + 107 * t),
+    knee: sym(12 + 13 * t, 2 - 2 * t, 51),
+    ankle: sym(closedLat + (38 - closedLat) * t, 0, 8),
+  });
+  /** Frame by frame at `fps`, no in-between frames (a slow phone camera). */
+  function raw(frames: Skel[], yaw: number, cam: Omit<Cam, 'yaw'>, fps: number) {
+    let s = initialScan('jacks');
+    frames.forEach((f, i) => (s = step(s, shoot(f, { yaw, ...cam }), (i * 1000) / fps)));
+    return s;
+  }
+  it('counts fast jacks at 15 fps with only one or two frames open', () => {
+    // about 0.6 s per jack: the open position shows on 1–2 frames
+    const oneOpen = [0, 0.33, 0.67, 1, 0.67, 0.33, 0, 0, 0];
+    const twoOpen = [0, 0.33, 0.67, 1, 1, 0.67, 0.33, 0, 0];
+    // very fast arms: from the hips to over the head in two frames
+    const quick = [0, 0.5, 1, 0.5, 0, 0, 0, 0, 0];
+    for (const seq of [oneOpen, twoOpen, quick]) {
+      const frames = [...times3(jack(0), 4), ...Array.from({ length: 4 }, () => seq.map((t) => jack(t))).flat()];
+      for (const cam of CAMS) expect(raw(frames, 0, cam, 15).reps, `${seq.join()} phone ${cam.h}`).toBe(4);
+    }
+  });
+  it('counts landing in a hip-width stance', () => {
+    // feet about 1.15 shoulder widths apart when closed (the old fixed limit was 1.1)
+    const frames = [...times3(jack(0, 21), 4), ...Array.from({ length: 3 }, () => [0, 0.33, 0.67, 1, 1, 0.67, 0.33, 0, 0].map((t) => jack(t, 21))).flat()];
+    for (const cam of CAMS) expect(raw(frames, 0, cam, 15).reps, `phone ${cam.h}`).toBe(3);
+    expectReps(film('jacks', alternate(jack(0, 21), jack(1, 21), 3), FRONT), 3);
+  });
+  it('does not count arms only or legs only', () => {
+    const armsOnly: Skel = { ...jack(1), knee: STAND.knee, ankle: STAND.ankle };
+    const legsOnly: Skel = { ...jack(0), knee: jack(1).knee, ankle: jack(1).ankle };
+    expectReps(film('jacks', alternate(STAND, armsOnly, 3), FRONT), 0);
+    expectReps(film('jacks', alternate(STAND, legsOnly, 3), FRONT), 0);
+    // arms up and a hip-width step only
+    expectReps(film('jacks', alternate(STAND, { ...armsOnly, ankle: sym(21, 0, 8) }, 3), FRONT), 0);
+    for (const cam of CAMS) {
+      expect(raw([...times3(STAND, 4), ...Array.from({ length: 4 }, () => [STAND, armsOnly, armsOnly, STAND, STAND]).flat()], 0, cam, 15).reps).toBe(0);
+      expect(raw([...times3(STAND, 4), ...Array.from({ length: 4 }, () => [STAND, legsOnly, legsOnly, STAND, STAND]).flat()], 0, cam, 15).reps).toBe(0);
+    }
+  });
+  it('does not count waving the arms in a medium stance after wide jacks', () => {
+    // wide jacks (feet about 3 shoulder widths open), then arms only with the feet 1.5–1.8 shoulder widths apart
+    const wide = (t: number): Skel => ({ ...jack(t), knee: sym(12 + 22 * t, 2 - 2 * t, 51), ankle: sym(12 + 42 * t, 0, 8) });
+    for (const lat of [27, 30, 32]) {
+      const stance: Skel = { ...STAND, knee: sym(lat - 2, 2, 51), ankle: sym(lat, 0, 8) };
+      const arms: Skel = { ...stance, elbow: jack(1).elbow, wrist: jack(1).wrist };
+      const seq = [0, 0.33, 0.67, 1, 1, 0.67, 0.33, 0, 0];
+      const jacks = [...times3(wide(0), 4), ...Array.from({ length: 3 }, () => seq.map(wide)).flat()];
+      const waving = [...times3(stance, 5), ...Array.from({ length: 3 }, () => [...times3(arms, 4), ...times3(stance, 5)]).flat()];
+      for (const cam of CAMS) expect(raw([...jacks, ...waving], 0, cam, 15).reps, `stance ${lat}, phone ${cam.h}`).toBe(3);
+      expectReps(film('jacks', [...alternate(wide(0), wide(1), 3), ...alternate(stance, arms, 3)], FRONT), 3);
+    }
+  });
+  it('keeps counting when the feet blur during the jump', () => {
+    const seq = [0, 0.33, 0.67, 1, 1, 0.67, 0.33, 0, 0];
+    let s = initialScan('jacks');
+    [0, 0, 0, 0, ...seq, ...seq, ...seq].forEach((t, i) => {
+      // in the air the feet are only half seen
+      const vis = t > 0 ? { ankle: 0.35 } : undefined;
+      s = step(s, shoot(jack(t), { yaw: 0, ...CAMS[1], vis }), (i * 1000) / 15);
+    });
+    expect(s.reps).toBe(3);
+  });
+});
+
+describe('leg raises head-on', () => {
+  /** Lying on the back, head toward +fwd: straight legs raised `deg` from the floor (90 = vertical). */
+  const lying = (lDeg: number, rDeg = lDeg): Skel => {
+    const leg = (lat: number, deg: number) => ({ knee: [lat, -44 * Math.cos(rad(deg)), 12 + 44 * Math.sin(rad(deg))] as V3, ankle: [lat, -86 * Math.cos(rad(deg)), 12 + 86 * Math.sin(rad(deg))] as V3 });
+    const [l, r] = [leg(12, lDeg), leg(-12, rDeg)];
+    return { nose: sym(0, 68, 18), shoulder: sym(18, 50, 12), elbow: sym(20, 25, 6), wrist: sym(20, 0, 4), hip: sym(12, 0, 12), knee: [l.knee, r.knee], ankle: [l.ankle, r.ankle] };
+  };
+  /** Easy: knees bent, t = 0 feet on the floor … 1 knees over the hips, shins about level. */
+  const bent = (t: number): Skel => ({ ...lying(0), knee: sym(12, -32 + 32 * t, 45 + 11 * t), ankle: sym(12, -60 + 18 * t, 8 + 48 * t) });
+  const AT_FEET = 180;
+  const FLOOR_CAMS = [{ h: 10, dist: 320 }, { h: 40, dist: 300 }, { h: 80, dist: 300 }];
+
+  it('count from the feet (and the head) with straight legs to vertical', () => {
+    const runs = film('legraises', reps((t) => lying(90 * t), 3), [AT_FEET], false, FLOOR_CAMS);
+    expectReps(runs, 3);
+    expectView(runs, 'front');
+    for (const { s, at } of runs) expect(s.wrongView, at).toBeUndefined();
+    expectReps(film('legraises', reps((t) => lying(90 * t), 3), [0], false, [{ h: 10, dist: 320 }, { h: 30, dist: 300 }]), 3);
+    expectReps(film('legraises', alternate(lying(0), lying(90), 3), [AT_FEET], false, FLOOR_CAMS), 3);
+  });
+  it('do not count one leg only', () => {
+    expectReps(film('legraises', reps((t) => lying(90 * t, 0), 3), [AT_FEET], false, FLOOR_CAMS), 0);
+    expectReps(film('legraises', reps((t) => lying(0, 90 * t), 3), [AT_FEET], false, FLOOR_CAMS), 0);
+  });
+  it('do not count half raises (both legs to 40–50°) from the feet after full ones, phone low', () => {
+    // from the feet the legs come toward the camera: 45° already shows 85–90 % of the rise of a full raise
+    for (const deg of [40, 45, 50]) {
+      const frames = [...reps((t) => lying(90 * t), 2), ...reps((t) => lying(deg * t), 3).slice(4)];
+      expectReps(film('legraises', frames, [AT_FEET], false, FLOOR_CAMS), 2);
+    }
+    // full raises after half ones still count (known limit: half raises before any full one are
+    // measured against themselves, so those may count)
+    for (const { s, at } of film('legraises', [...reps((t) => lying(45 * t), 2), ...reps((t) => lying(90 * t), 3).slice(4)], [AT_FEET], false, FLOOR_CAMS)) expect(s.reps, at).toBeGreaterThanOrEqual(3);
+  });
+  it('keep counting from the feet when the raised legs hide the hips, but not for long', () => {
+    /** Hips hidden (visibility 0.1) while the ankles are higher than `h` cm. */
+    const hideHips = (frames: Skel[], h: number, cam: Omit<Cam, 'yaw'>) =>
+      frames.map((f) => shoot(f, { yaw: AT_FEET, ...cam, vis: Math.min(f.ankle[0][2], f.ankle[1][2]) > h ? { hip: 0.1 } : undefined }));
+    for (const cam of FLOOR_CAMS) {
+      expect(play('legraises', hideHips(reps((t) => lying(90 * t), 3), 60, cam)).reps, `phone ${cam.h}`).toBe(3);
+      // legs held up for 3 s with the hips hidden: the old hip height is not used for ever
+      const held = play('legraises', hideHips([...reps((t) => lying(90 * t), 1), ...times3(lying(90), 30)], 60, cam));
+      expect(held.bodyVisible, `phone ${cam.h}`).toBe(false);
+      expect(held.missing, `phone ${cam.h}`).toContain('Hüfte');
+    }
+  });
+  it('do not count standing or sitting and lifting a knee', () => {
+    const highKnee: Skel = { ...STAND, knee: [[12, 2, 51], [-12, 40, 95]], ankle: [[12, 0, 8], [-12, 40, 53]] };
+    const tuckJump: Skel = { ...STAND, knee: sym(12, 40, 95), ankle: sym(12, 40, 53) }; // both knees up (in the air)
+    for (const easy of [false, true]) {
+      expectReps(film('legraises', alternate(STAND, highKnee, 3), FRONT, easy), 0);
+      expectReps(film('legraises', alternate(STAND, tuckJump, 3), FRONT, easy), 0);
+      expectReps(film('legraises', [...fidgeting], FRONT, easy), 0);
+    }
+  });
+  it('easy (knees bent) counts head-on too; hanging knee raises still need the side', () => {
+    expectReps(film('legraises', reps(bent, 3), [AT_FEET], true, FLOOR_CAMS), 3);
+    expectReps(film('kneeraises', reps(bent, 3), [AT_FEET], true, FLOOR_CAMS), 3);
+    expect(viewNeed('legraises')).toBe('any');
+    expect(viewNeed('kneeraises', true)).toBe('any');
+    expect(viewNeed('kneeraises')).toBe('side');
+    const hang = film('kneeraises', alternate(pullup(0), pullup(0), 1), [0], false, [CAMS[1]]);
+    for (const { s, at } of hang) expect(s.wrongView, at).toBe('side');
+  });
+  it('still count from the side', () => {
+    expectReps(film('legraises', reps((t) => lying(90 * t), 3), SIDE, false, [{ h: 10, dist: 320 }, { h: 40, dist: 300 }]), 3);
+  });
+});
+
+// ---------- other phones, other people ----------
+
+/**
+ * Body proportions in cm (the default is the STAND skeleton): half shoulder and hip width, torso
+ * (shoulders to hips), upper arm, forearm, thigh, shin. Generators below build each exercise from
+ * these, so the same movement can be filmed on bodies of other sizes and proportions.
+ */
+interface Build { sh: number; hw: number; torso: number; ua: number; fa: number; th: number; sn: number }
+const BASE: Build = { sh: 18, hw: 12, torso: 50, ua: 30, fa: 27, th: 44, sn: 43 };
+const grow = (b: Build, k: Partial<Record<keyof Build, number>>): Build =>
+  Object.fromEntries(Object.entries(b).map(([key, v]) => [key, v * (k[key as keyof Build] ?? 1)])) as unknown as Build;
+const all = (k: number): Partial<Record<keyof Build, number>> => ({ sh: k, hw: k, torso: k, ua: k, fa: k, th: k, sn: k });
+/** Bodies: adult, child, tall, ±20 % on legs, arms, shoulders and torso, and some mixes of these. */
+const BUILDS: [string, Build][] = [
+  ['adult', BASE],
+  ['child', grow(BASE, all(0.7))],
+  ['tall', grow(BASE, all(1.15))],
+  ['long legs', grow(BASE, { th: 1.2, sn: 1.2 })],
+  ['short legs', grow(BASE, { th: 0.8, sn: 0.8 })],
+  ['long thighs', grow(BASE, { th: 1.2, sn: 0.9 })],
+  ['short thighs', grow(BASE, { th: 0.8, sn: 1.1 })],
+  ['long arms', grow(BASE, { ua: 1.2, fa: 1.2 })],
+  ['short arms', grow(BASE, { ua: 0.8, fa: 0.8 })],
+  ['wide shoulders', grow(BASE, { sh: 1.2 })],
+  ['narrow shoulders', grow(BASE, { sh: 0.8 })],
+  ['long torso', grow(BASE, { torso: 1.2 })],
+  ['short torso', grow(BASE, { torso: 0.8 })],
+  ['short thighs, broad shoulders', grow(BASE, { th: 0.8, sh: 1.2 })],
+  ['long arms, narrow shoulders, long torso', grow(BASE, { ua: 1.2, fa: 1.2, sh: 0.8, torso: 1.2 })],
+  ['short arms, broad shoulders', grow(BASE, { ua: 0.8, fa: 0.8, sh: 1.2 })],
+];
+/** Head and arms on a shoulder midpoint (fwd, h), torso leaning forward by `lean`; arms hanging or reaching forward. */
+function topOf(b: Build, sf: number, sh: number, lean: number, armsFwd: boolean): Pick<Skel, 'nose' | 'shoulder' | 'elbow' | 'wrist'> {
+  const [c, s] = [Math.cos(rad(lean)), Math.sin(rad(lean))];
+  const nose: V3 = [0, sf + 0.2 * b.torso * c + 0.36 * b.torso * s, sh + 0.36 * b.torso * c - 0.2 * b.torso * s];
+  const arms = armsFwd
+    ? { elbow: sym(b.sh, sf + b.ua, sh - 3), wrist: sym(b.sh - 1, sf + b.ua + b.fa, sh - 5) }
+    : { elbow: sym(b.sh + 2, sf, sh - b.ua), wrist: sym(b.sh + 2, sf + 3, sh - b.ua - b.fa) };
+  return { nose: [nose, nose], shoulder: sym(b.sh, sf, sh), ...arms };
+}
+/** Squat: t = 0 standing … 1 deep (as `squat`), on build `b`. */
+function squatOf(b: Build, t: number): Skel {
+  const [th, ph] = [rad(100 * t), rad(35 * t)];
+  const knee: V3 = [b.hw + 4 * t, b.sn * Math.sin(ph), 8 + b.sn * Math.cos(ph)];
+  const hip: V3 = [b.hw, knee[1] - b.th * Math.sin(th), knee[2] + b.th * Math.cos(th)];
+  const lean = 45 * t;
+  const top = topOf(b, hip[1] + b.torso * Math.sin(rad(lean)), hip[2] + b.torso * Math.cos(rad(lean)), lean, t > 0.05);
+  return { ...top, hip: sym(b.hw, hip[1], hip[2]), knee: sym(knee[0], knee[1], knee[2]), ankle: sym(b.hw, 0, 8) };
+}
+/** Push-up, head toward +fwd, forearms upright: t = 0 arms straight … 1 elbows at 80°. Body straight to the feet. */
+function pushupOf(b: Build, t: number): Skel {
+  const el = rad(180 - 100 * t);
+  const elbow: V3 = [b.sh + 2, 0, 3 + b.fa];
+  const S: V3 = [b.sh, b.ua * Math.sin(el), 3 + b.fa - b.ua * Math.cos(el)];
+  const len = b.torso + b.th + b.sn;
+  const A: V3 = [b.hw, S[1] - Math.sqrt(Math.max(1, len * len - (S[2] - 8) ** 2)), 8];
+  const at = (k: number): [number, number] => [S[1] + ((A[1] - S[1]) * k) / len, S[2] + ((A[2] - S[2]) * k) / len];
+  const [hf, hh] = at(b.torso);
+  const [kf, kh] = at(b.torso + b.th);
+  const nose: V3 = [0, S[1] + 0.36 * b.torso, S[2] - 4];
+  return { nose: [nose, nose], shoulder: sym(b.sh, S[1], S[2]), elbow: sym(...elbow), wrist: sym(b.sh + 2, 0, 3), hip: sym(b.hw, hf, hh), knee: sym(b.hw, kf, kh), ankle: sym(b.hw, A[1], 8) };
+}
+/** Forearm plank, head toward +fwd: elbows under the shoulders, forearms forward, body straight. */
+function plankOf(b: Build): Skel {
+  const S: V3 = [b.sh, 0, 5 + b.ua];
+  const len = b.torso + b.th + b.sn;
+  const af = -Math.sqrt(len * len - (S[2] - 8) ** 2);
+  const at = (k: number): [number, number] => [(af * k) / len, S[2] + ((8 - S[2]) * k) / len];
+  const [hf, hh] = at(b.torso);
+  const [kf, kh] = at(b.torso + b.th);
+  const nose: V3 = [0, 0.36 * b.torso, S[2] - 2];
+  return { nose: [nose, nose], shoulder: sym(b.sh, 0, S[2]), elbow: sym(b.sh + 2, 0, 5), wrist: sym(b.sh, b.fa, 4), hip: sym(b.hw, hf, hh), knee: sym(b.hw, kf, kh), ankle: sym(b.hw, af, 8) };
+}
+/** Jumping jack: t = 0 closed (arms down, feet hip-width) … 1 open (arms over the head, feet wide). */
+function jackOf(b: Build, t: number): Skel {
+  const L = b.th + b.sn;
+  const hipH = 8 + L;
+  const sh = hipH + b.torso;
+  const a = rad(10 + 155 * t);
+  const arm = (k: number): V3 => [b.sh + k * Math.sin(a), 0, sh - k * Math.cos(a)];
+  const dx = 0.4 * L * t;
+  const ankle: V3 = [b.hw + dx, 0, hipH - Math.sqrt(L * L - dx * dx)];
+  const knee: V3 = [b.hw + (dx * b.th) / L, 0, hipH - ((hipH - ankle[2]) * b.th) / L];
+  const top = topOf(b, 0, sh, 0, false);
+  return { ...top, elbow: sym(...arm(b.ua)), wrist: sym(...arm(b.ua + b.fa)), hip: sym(b.hw, 0, hipH), knee: sym(...knee), ankle: sym(...ankle) };
+}
+/** Leg raise lying on the back, head toward +fwd: straight legs raised `deg` from the floor. */
+function legRaiseOf(b: Build, deg: number): Skel {
+  const [c, s] = [Math.cos(rad(deg)), Math.sin(rad(deg))];
+  const nose: V3 = [0, b.torso + 0.36 * b.torso, 18];
+  return {
+    nose: [nose, nose], shoulder: sym(b.sh, b.torso, 12), elbow: sym(b.sh + 2, b.torso - b.ua, 6), wrist: sym(b.sh + 2, b.torso - b.ua - b.fa, 4),
+    hip: sym(b.hw, 0, 12), knee: sym(b.hw, -b.th * c, 12 + b.th * s), ankle: sym(b.hw, -(b.th + b.sn) * c, 12 + (b.th + b.sn) * s),
+  };
+}
+
+/** Rep timing (ms): 1.5 s still, then per rep down, bottom, up, top. */
+const REP = { lead: 1500, down: 1100, bottom: 300, up: 900, top: 700 };
+const REP_MS = REP.down + REP.bottom + REP.up + REP.top;
+/** Movement share 0 … 1 … 0 at time `t` for `n` reps (eased), 0 after the last one; `pace` < 1 is faster, `bottom` the pause there (ms). */
+function repShare(t: number, n: number, pace = 1, bottom = REP.bottom): number {
+  const per = REP_MS - REP.bottom + bottom;
+  const u = t - REP.lead;
+  if (u < 0 || u >= n * per * pace) return 0;
+  const p = (u % (per * pace)) / pace;
+  const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
+  if (p < REP.down) return ease(p / REP.down);
+  if (p < REP.down + bottom) return 1;
+  return 1 - ease((p - REP.down - bottom) / REP.up);
+}
+interface Shot { exercise: string; cam: Cam; pose: (b: Build, share: number, t: number) => Skel }
+interface FilmOptions {
+  n?: number; // reps
+  ms?: number; // or this long (holds)
+  far?: number; // camera distance factor
+  mirror?: boolean; // front camera
+  aspect?: number; // picture width / height
+  seed?: number;
+  pace?: number; // < 1: faster reps
+  bottom?: number; // pause at the bottom (ms)
+  stalls?: boolean; // now and then 250–400 ms without a frame
+  cam?: (t: number) => Partial<Cam>; // camera changes over time
+  tamper?: (lm: Point[], t: number, share: number) => void; // MediaPipe errors on single frames
+}
+/**
+ * Film `n` reps (or `ms` of a hold) of `shot` on build `b` at `fps`, with uneven frame times (±30 %),
+ * a little landmark noise, the camera `far` times its distance, optionally the picture mirrored
+ * (front camera) and in landscape (aspect 4:3 or 16:9 instead of square).
+ */
+function filmBody(shot: Shot, b: Build, fps: number, opt: FilmOptions = {}) {
+  const { n = 3, far = 1, mirror = false, aspect = 1, seed = 5, pace = 1, bottom = REP.bottom } = opt;
+  const total = opt.ms ?? REP.lead + n * (REP_MS - REP.bottom + bottom) * pace + 500;
+  const r = rng(seed);
+  let s = initialScan(shot.exercise);
+  for (let t = 0; t < total; t += (1000 / fps) * (1 + 0.3 * r()) + (opt.stalls && r() > 0.9 ? 250 + 75 * r() : 0)) {
+    const share = repShare(t, n, pace, bottom);
+    const cam = { ...shot.cam, ...opt.cam?.(t) };
+    const lm = shoot(shot.pose(b, share, t), { ...cam, dist: cam.dist * far });
+    opt.tamper?.(lm, t, share);
+    // x in [0, 1] of a wider picture: the same scene squeezed by the aspect ratio
+    const pic = lm.map((p) => ({ ...p, x: 0.5 + ((mirror ? 1 - p.x : p.x) - 0.5) / aspect + 0.0015 * r(), y: p.y + 0.0015 * r() }));
+    s = step(s, pic, t, aspect);
+  }
+  return s;
+}
+const SHOTS: Record<string, Shot> = {
+  'squats side': { exercise: 'squats', cam: { yaw: 90, h: 60, dist: 300 }, pose: squatOf },
+  'squats front': { exercise: 'squats', cam: { yaw: 0, h: 60, dist: 300 }, pose: squatOf },
+  'push-ups side': { exercise: 'pushups', cam: { yaw: 90, h: 10, dist: 220 }, pose: pushupOf },
+  'push-ups front': { exercise: 'pushups', cam: { yaw: 0, h: 10, dist: 140 }, pose: pushupOf },
+  'jumping jacks': { exercise: 'jacks', cam: { yaw: 0, h: 80, dist: 320 }, pose: jackOf },
+  'leg raises side': { exercise: 'legraises', cam: { yaw: 90, h: 10, dist: 300 }, pose: (b, x) => legRaiseOf(b, 90 * x) },
+  'leg raises at the feet': { exercise: 'legraises', cam: { yaw: 180, h: 40, dist: 300 }, pose: (b, x) => legRaiseOf(b, 90 * x) },
+};
+const PLANKS: Record<string, Shot> = {
+  'plank side': { exercise: 'plank', cam: { yaw: 90, h: 10, dist: 250 }, pose: plankOf },
+  'plank front': { exercise: 'plank', cam: { yaw: 0, h: 10, dist: 140 }, pose: plankOf },
+};
+
+describe('other phones and people: frame rates, body sizes and proportions', () => {
+  it('count every rep exactly at 10, 15 and 30 fps on every build', () => {
+    const bad: string[] = [];
+    for (const [name, shot] of Object.entries(SHOTS))
+      for (const [who, b] of BUILDS)
+        for (const fps of [10, 15, 30]) {
+          const s = filmBody(shot, b, fps);
+          if (s.reps !== 3) bad.push(`${name}, ${who}, ${fps} fps: ${s.reps}`);
+        }
+    expect(bad).toEqual([]);
+  });
+  it('count the same small or large in the picture, mirrored, in a 4:3, 16:9 or portrait picture, and with stalls', () => {
+    const bad: string[] = [];
+    for (const [name, shot] of Object.entries(SHOTS))
+      for (const opt of [{ far: 0.75 }, { far: 1.6 }, { mirror: true }, { aspect: 4 / 3 }, { aspect: 16 / 9 }, { aspect: 3 / 4 }, { stalls: true }])
+        for (const fps of [10, 30]) {
+          const s = filmBody(shot, BASE, fps, opt);
+          if (s.reps !== 3) bad.push(`${name}, ${JSON.stringify(opt)}, ${fps} fps: ${s.reps}`);
+        }
+    expect(bad).toEqual([]);
+  });
+  it('time a plank on every build and frame rate', () => {
+    const bad: string[] = [];
+    for (const [name, shot] of Object.entries(PLANKS))
+      for (const [who, b] of BUILDS)
+        for (const fps of [10, 15, 30]) {
+          const s = filmBody(shot, b, fps, { ms: 8000 });
+          const sec = scanAmount(s);
+          if (sec < 7 || sec > 8) bad.push(`${name}, ${who}, ${fps} fps: ${sec} s`);
+        }
+    expect(bad).toEqual([]);
+  });
+});
+
+describe('one squat is one rep: a rep ends only when the body is back up', () => {
+  const FPS = [10, 15, 30];
+  const near = [11, 13, 15, 23, 25, 27]; // seen from yaw 90: the left side is the near one
+  const far = [12, 14, 16, 24, 26, 28];
+  const PER = REP_MS - REP.bottom + 1500; // one rep with a 1.5 s pause at the bottom
+  /** Inside the pause at the bottom, from `from` to `to` ms into it. */
+  const inPause = (t: number, from: number, to: number) => {
+    const p = (t - REP.lead) % PER;
+    return t > REP.lead && t < REP.lead + 3 * PER && p > REP.down + from && p < REP.down + to;
+  };
+  /** From the side: for 400 ms at the bottom MediaPipe takes the hidden leg (or arm) and guesses it straight. */
+  const farLimbStraight = (joint: number, a: number, b: number) => (lm: Point[], t: number) => {
+    far.forEach((i) => (lm[i].visibility = 0.8));
+    if (!inPause(t, 300, 700)) return;
+    far.forEach((i) => (lm[i].visibility = 1));
+    near.forEach((i) => (lm[i].visibility = 0.7));
+    lm[joint] = { ...lm[joint], x: (lm[a].x + lm[b].x) / 2, y: (lm[a].y + lm[b].y) / 2 };
+  };
+  /** Head-on: for 600 ms at the bottom the shoulder points come close together, or the hips are guessed too high. */
+  const atBottom = (f: (lm: Point[]) => void) => (lm: Point[], t: number) => inPause(t, 300, 900) && f(lm);
+  const narrow = atBottom((lm) => {
+    const c = (lm[11].x + lm[12].x) / 2;
+    lm[11].x = c + 0.5 * (lm[11].x - c);
+    lm[12].x = c + 0.5 * (lm[12].x - c);
+  });
+  const hipsHigh = atBottom((lm) => {
+    lm[23].y -= 0.16;
+    lm[24].y -= 0.16;
+  });
+
+  it('counts each squat once with a glitch at the bottom (hidden leg, narrow shoulders, hips too high)', () => {
+    for (const fps of FPS) {
+      const opt = { bottom: 1500 };
+      expect(filmBody({ ...SHOTS['squats side'] }, BASE, fps, { ...opt, tamper: farLimbStraight(26, 24, 28) }).reps, `side ${fps}`).toBe(3);
+      expect(filmBody(SHOTS['squats front'], BASE, fps, { ...opt, tamper: narrow }).reps, `narrow ${fps}`).toBe(3);
+      expect(filmBody(SHOTS['squats front'], BASE, fps, { ...opt, tamper: hipsHigh }).reps, `hips ${fps}`).toBe(3);
+    }
+  });
+  it('counts each push-up once when the hidden arm is guessed straight at the bottom', () => {
+    for (const fps of FPS) expect(filmBody(SHOTS['push-ups side'], BASE, fps, { bottom: 1500, tamper: farLimbStraight(14, 12, 16) }).reps, `${fps} fps`).toBe(3);
+  });
+  it('counts each jump squat once when an ankle point jumps up at the bottom', () => {
+    const jump: Shot = { exercise: 'jumpsquats', cam: { yaw: 90, h: 60, dist: 300 }, pose: (b, x) => (x >= 0 ? squatOf(b, x) : squatOf(b, 0)) };
+    // the jump: after each squat the whole body leaves the floor by 15 cm for 200 ms
+    const lift = (sk: Skel, cm: number): Skel => Object.fromEntries(Object.entries(sk).map(([k, v]) => [k, v.map(([a, f, h]) => [a, f, h + cm])])) as unknown as Skel;
+    const per = REP_MS - REP.bottom + 1500;
+    jump.pose = (b, x, t) => {
+      const p = (t - REP.lead) % per;
+      const air = t > REP.lead && t < REP.lead + 3 * per && p > REP.down + 1500 + REP.up && p < REP.down + 1500 + REP.up + 200;
+      return air ? lift(squatOf(b, 0), 15) : squatOf(b, x);
+    };
+    const ankleUp = atBottom((lm: Point[]) => {
+      lm[27].y -= 0.08;
+      lm[28].y -= 0.08;
+    });
+    for (const fps of FPS) {
+      expect(filmBody(jump, BASE, fps, { bottom: 1500 }).reps, `${fps} fps`).toBe(3);
+      expect(filmBody(jump, BASE, fps, { bottom: 1500, tamper: ankleUp }).reps, `glitch, ${fps} fps`).toBe(3);
+    }
+  });
+  it('counts slow squats with a long pause and shaking around the depth limit at the bottom', () => {
+    // at the bottom the hips bob between share 0.75 and 1 every 0.25 s
+    const bob = (shot: Shot): Shot => ({ ...shot, pose: (b, x, t) => shot.pose(b, x < 1 ? x : 0.875 + 0.125 * Math.sin(t / 40), t) });
+    for (const fps of FPS)
+      for (const name of ['squats side', 'squats front']) {
+        expect(filmBody(SHOTS[name], BASE, fps, { bottom: 3000, pace: 2 }).reps, `${name} slow ${fps}`).toBe(3);
+        expect(filmBody(bob(SHOTS[name]), BASE, fps, { bottom: 2000 }).reps, `${name} bobbing ${fps}`).toBe(3);
+      }
+  });
+  it('counts on when the view flickers at the bottom, and never counts a view change as a rep', () => {
+    const per = REP_MS - REP.bottom + 1500;
+    // the body is judged from the side for a moment at the bottom of every squat (head turned, arms forward)
+    const flicker = (ms: number) => (t: number) => {
+      const p = (t - REP.lead) % per;
+      return t > REP.lead && p > REP.down + 500 && p < REP.down + 500 + ms ? { yaw: 80 } : {};
+    };
+    for (const fps of FPS) {
+      expect(filmBody(SHOTS['squats front'], BASE, fps, { bottom: 1500, cam: flicker(200) }).reps, `short ${fps}`).toBe(3);
+      // a long switch starts the view over: that squat may be lost, but none counts twice
+      const long = filmBody(SHOTS['squats front'], BASE, fps, { bottom: 1500, cam: flicker(900) }).reps;
+      expect(long, `long ${fps}`).toBeLessThanOrEqual(3);
+    }
+  });
+  it('does not count the first squat twice when the scan starts at the bottom', () => {
+    // already squatting when the camera starts (nothing learned yet), then two more squats
+    const late: Shot = { ...SHOTS['squats front'], pose: (b, x, t) => squatOf(b, t < 1000 ? 1 : t < 1900 ? 1 - (t - 1000) / 900 : x) };
+    for (const fps of FPS) for (const name of ['squats front', 'squats side']) expect(filmBody({ ...late, cam: SHOTS[name].cam }, BASE, fps, { n: 2 }).reps, `${name} ${fps}`).toBeLessThanOrEqual(2);
+  });
+  it('does not count when single leg points jump at the bottom (held back by the smoothing)', () => {
+    const jumpy = (lm: Point[], t: number, share: number) => {
+      if (share < 1 || Math.floor(t / 100) % 3) return;
+      lm[25].y -= 0.2;
+      lm[26].y -= 0.2;
+    };
+    for (const fps of FPS) for (const name of ['squats side', 'squats front']) expect(filmBody(SHOTS[name], BASE, fps, { bottom: 1500, tamper: jumpy }).reps, `${name} ${fps}`).toBe(3);
+  });
+  it('counts squats after the player starts near the phone and walks back before the first one', () => {
+    // 1.8 m away at the start, 3.2 m by the first squat (the body looks smaller); then squats without a pause
+    const back = (t: number) => ({ dist: 180 + 140 * Math.min(1, t / 1200) });
+    for (const fps of FPS)
+      for (const name of ['squats front', 'squats side']) expect(filmBody(SHOTS[name], BASE, fps, { cam: back }).reps, `${name} ${fps}`).toBe(3);
+  });
+  it('counts a slow squat with a long glitch at the bottom that lasts until standing up', () => {
+    // 2 s at the bottom; from 0.3 s into it until the player is back up, a measure says "up" (1.7 s and more)
+    const per = REP_MS - REP.bottom + 2000;
+    const long = (f: (lm: Point[]) => void) => (lm: Point[], t: number) => {
+      const p = (t - REP.lead) % per;
+      if (t > REP.lead && t < REP.lead + 3 * per && p > REP.down + 300 && p < REP.down + 2000 + REP.up) f(lm);
+    };
+    const narrowLong = long((lm) => {
+      const c = (lm[11].x + lm[12].x) / 2;
+      lm[11].x = c + 0.5 * (lm[11].x - c);
+      lm[12].x = c + 0.5 * (lm[12].x - c);
+    });
+    const kneeStraight = long((lm) => {
+      for (const [k, h, a] of [[25, 23, 27], [26, 24, 28]]) lm[k] = { ...lm[k], x: (lm[h].x + lm[a].x) / 2, y: (lm[h].y + lm[a].y) / 2 };
+    });
+    for (const fps of FPS) {
+      expect(filmBody(SHOTS['squats front'], BASE, fps, { bottom: 2000, tamper: narrowLong }).reps, `front ${fps}`).toBe(3);
+      expect(filmBody(SHOTS['squats side'], BASE, fps, { bottom: 2000, tamper: kneeStraight }).reps, `side ${fps}`).toBe(3);
+    }
+  });
+  it('does not get stuck when the rise is never seen: the next reps count', () => {
+    // after the first squat the player stands up while stepping far back (the body looks half as big)
+    const away = (t: number) => ({ dist: 300 * (1 + Math.min(1, Math.max(0, (t - REP.lead - REP.down - REP.bottom) / REP.up))) });
+    // that squat may be lost (the wait ends when the next one goes down), the next ones count
+    for (const fps of FPS)
+      for (const name of ['squats front', 'squats side']) {
+        const reps = filmBody(SHOTS[name], BASE, fps, { n: 3, cam: away }).reps;
+        expect(reps, `${name} ${fps} fps`).toBeGreaterThanOrEqual(2);
+        expect(reps, `${name} ${fps} fps`).toBeLessThanOrEqual(3);
+      }
+  });
+});
