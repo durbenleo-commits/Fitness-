@@ -301,10 +301,43 @@ export interface Profile {
   easyVariants?: boolean; // hand out easier variants where there is one; missing = false
   reading?: boolean; // daily reading quest; missing = true
   trainingGoal?: string; // locked exercise the player works towards (see mastery.ts); extras then include its prerequisites
+  reminders?: boolean; // phone reminders while required quests are open; missing = true
+  reminderTimes?: string[]; // "HH:MM", sorted, no duplicates, at most MAX_REMINDER_TIMES; missing = DEFAULT_REMINDER_TIMES
 }
 
 /** Reading is on unless the player switched it off. */
 export const readingOn = (profile: Profile | null | undefined) => profile?.reading !== false;
+
+/** Reminder times of a new profile. */
+export const DEFAULT_REMINDER_TIMES: readonly string[] = ['12:00', '17:00', '20:30'];
+export const MAX_REMINDER_TIMES = 5;
+
+/** Reminders are on unless the player switched them off. */
+export const remindersOn = (profile: Profile | null | undefined) => profile?.reminders !== false;
+
+/** "H:MM", "HH:MM" or "HH:MM:SS" (from <input type="time">) as "HH:MM"; null if it is no valid time of day. */
+export function parseReminderTime(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(value.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
+}
+
+/**
+ * Clean reminder times: valid ones only, as "HH:MM", sorted, no duplicates, at most
+ * MAX_REMINDER_TIMES (the earliest). Anything but an array gives the defaults; an empty list stays empty.
+ */
+export function normalizeReminderTimes(times: unknown): string[] {
+  if (!Array.isArray(times)) return [...DEFAULT_REMINDER_TIMES];
+  const valid = times.map(parseReminderTime).filter((t): t is string => t !== null);
+  return [...new Set(valid)].sort().slice(0, MAX_REMINDER_TIMES);
+}
+
+/** The profile's reminder times, cleaned (see normalizeReminderTimes). */
+export const reminderTimesOf = (profile: Profile | null | undefined) => normalizeReminderTimes(profile?.reminderTimes);
 
 export interface SeasonRecord {
   startDate: string;
@@ -1127,6 +1160,9 @@ export function normalize(s: GameState): GameState {
   if (n.profile && n.profile.trainingGoal !== undefined && !GATED_EXERCISES.includes(n.profile.trainingGoal)) {
     const { trainingGoal: _drop, ...rest } = n.profile;
     n.profile = rest;
+  }
+  if (n.profile) {
+    n.profile = { ...n.profile, reminders: remindersOn(n.profile), reminderTimes: normalizeReminderTimes(n.profile.reminderTimes) };
   }
   return n;
 }
