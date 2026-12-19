@@ -19,6 +19,7 @@ import { cameraTurn, debounceQuarter, initialTurnState, inverseQuarter, rotateLa
 import { Icon } from './Icons';
 import { useBackClose } from './overlayStack';
 import { fmtTime } from './ui';
+import { playGoal, playPose, playRep, playTick, unlockSound } from '../sound';
 
 // Pairs of landmarks to draw as the skeleton.
 const BONES: [number, number][] = [
@@ -86,10 +87,11 @@ export function Scanner(props: {
   max?: number; // quests: keep counting up to this (2× the target)
   base?: number; // already counted before (doing more on a done quest)
   focus?: string; // stretch routine: what it stretches, shown while the camera starts
+  sound?: boolean; // profile.scanSound; missing = on
   onDone: (amount: number) => void;
   onClose: () => void;
 }) {
-  const { exerciseId, title, target, unit, easy = false, perUnit = 1, allowPartial = false, max, base = 0, focus, onDone, onClose } = props;
+  const { exerciseId, title, target, unit, easy = false, perUnit = 1, allowPartial = false, max, base = 0, focus, sound = true, onDone, onClose } = props;
   const spec = scanSpec(exerciseId, easy)!;
   const presence = exerciseId === PRESENCE;
   const stretch = exerciseId === STRETCH;
@@ -148,14 +150,14 @@ export function Scanner(props: {
   const done = max ? doubled : reached; // finishes by itself
   const goal = max && reached ? max : target; // what the count is shown against
 
-  const finish = useCallback(
-    (value: number) => {
-      if (finished.current) return;
-      finished.current = true;
-      onDone(value);
-    },
-    [onDone],
-  );
+  // onDone is usually an inline function: keep it in a ref so `finish` (and the done effect) stays stable
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const finish = useCallback((value: number) => {
+    if (finished.current) return;
+    finished.current = true;
+    onDoneRef.current(value);
+  }, []);
 
   useEffect(() => {
     let stream: MediaStream | null = null;
@@ -235,16 +237,23 @@ export function Scanner(props: {
   useEffect(() => {
     if (!done || finished.current) return;
     navigator.vibrate?.([60, 40, 60]);
+    if (sound) playGoal();
     const t = window.setTimeout(() => finish(end), 1300);
     return () => window.clearTimeout(t);
-  }, [done, finish, end]);
+  }, [done, finish, end, sound]);
 
   // Quests: reaching 1× is worth a buzz, counting goes on towards 2×.
   const wasReached = useRef(reached);
+  const chimed = useRef(false); // the goal chime already covers this rep
   useEffect(() => {
-    if (reached && !wasReached.current && !done) navigator.vibrate?.([60, 40, 60]);
+    if (reached && !wasReached.current && !done) {
+      navigator.vibrate?.([60, 40, 60]);
+      if (sound) playGoal();
+      // only cover the rep counter's next run if that rep was counted in this same update
+      chimed.current = scan.reps > lastReps.current;
+    }
     wasReached.current = reached;
-  }, [reached, done]);
+  }, [reached, done, sound]);
 
   // Closing after 1× keeps what was counted: the quest is done.
   const close = () => (max && reached && amount > base ? finish(amount) : onClose());
@@ -253,14 +262,38 @@ export function Scanner(props: {
   // A small buzz for every counted rep, and when the stretch routine moves to the next pose.
   const lastReps = useRef(0);
   useEffect(() => {
-    if (scan.reps > lastReps.current) navigator.vibrate?.(25);
+    if (scan.reps > lastReps.current) {
+      navigator.vibrate?.(25);
+      // the goal chime covers the rep that reaches the goal
+      if (sound && !chimed.current && !done) playRep();
+      chimed.current = false;
+    }
     lastReps.current = scan.reps;
-  }, [scan.reps]);
+  }, [scan.reps]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastPose = useRef(scan.poseIndex);
   useEffect(() => {
-    if (scan.poseIndex !== lastPose.current) navigator.vibrate?.([40, 30, 40]);
+    if (scan.poseIndex !== lastPose.current) {
+      navigator.vibrate?.([40, 30, 40]);
+      if (sound) playPose();
+    }
     lastPose.current = scan.poseIndex;
-  }, [scan.poseIndex]);
+  }, [scan.poseIndex]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Time-based exercises: a soft tick every full 10 seconds.
+  const lastTick = useRef(Math.floor(amount / 10));
+  useEffect(() => {
+    if (!timed || presence || stretch) return;
+    const tens = Math.floor(amount / 10);
+    if (tens > lastTick.current && !reached && sound) playTick();
+    lastTick.current = tens;
+  }, [amount]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Android WebView starts audio only after a tap: unlock now (the scanner opens from one) and on the first tap in it.
+  useEffect(() => {
+    unlockSound();
+    window.addEventListener('pointerdown', unlockSound, { once: true });
+    return () => window.removeEventListener('pointerdown', unlockSound);
+  }, []);
 
   const statusText =
     status === 'loading'

@@ -263,6 +263,7 @@ function BattleView({ battle: b, game, today }: { battle: Battle; game: Game; to
           easy={!!scan.phase.easy}
           perUnit={scan.perUnit}
           allowPartial
+          sound={game.state.profile?.scanSound !== false}
           onDone={(n) => {
             const timed = scan.scanId === PRESENCE || SCANNABLE[scan.scanId]?.kind === 'hold';
             const dmg = timed ? toPhaseUnit(scan.phase, n, timed) : scanToAmount(scan, n);

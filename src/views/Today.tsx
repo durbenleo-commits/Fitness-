@@ -379,6 +379,7 @@ export function TodayView({ game, today, onOpenArena }: { game: Game; today: str
           easy={!!flow.quest.easy}
           perUnit={flow.perUnit}
           focus={STRETCH_FOCUS[flow.quest.templateId]}
+          sound={game.state.profile?.scanSound !== false}
           onDone={(counted) => {
             if (counted >= flow.target && counted > flow.base) {
               if (!flow.quest.done) markDone(flow.quest.id);

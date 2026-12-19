@@ -6,6 +6,7 @@ import {
   emptyState,
   generateDay,
   levelFromXp,
+  normalize,
   rerollQuest,
   totalXp,
   DAY_CLEAR_BONUS,
@@ -115,5 +116,13 @@ describe('classes', () => {
     expect(playerClass({ staerke: 20, ausdauer: 5, beweglichkeit: 3, intelligenz: 0, disziplin: 4 }).name).toBe('Krieger');
     expect(playerClass({ staerke: 20, ausdauer: 18, beweglichkeit: 3, intelligenz: 0, disziplin: 4 }).name).toBe('Gladiator');
     expect(playerClass({ staerke: 10, ausdauer: 10, beweglichkeit: 9, intelligenz: 0, disziplin: 4 }).name).toBe('Allrounder');
+  });
+});
+
+describe('scan sound setting', () => {
+  it('old saves without the field load with sound on', () => {
+    const old = { ...emptyState(), profile: { name: 'A', difficulty: 2, seasonDays: 66, startDate: '2026-11-01' } } as GameState;
+    expect(normalize(old).profile?.scanSound).toBe(true);
+    expect(normalize({ ...old, profile: { ...old.profile!, scanSound: false } }).profile?.scanSound).toBe(false);
   });
 });
