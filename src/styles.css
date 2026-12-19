@@ -778,7 +778,7 @@ input:focus, select:focus { outline: 2px solid var(--signal); outline-offset: 2p
 
 .scanner { position: fixed; inset: 0; z-index: 30; background: #05041a; color: var(--chalk); display: flex; flex-direction: column; justify-content: space-between; }
 .scanner-stage { position: absolute; inset: 0; overflow: hidden; }
-.scanner-stage video, .scanner-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scanner-stage video, .scanner-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .scanner-stage.mirrored video, .scanner-stage.mirrored canvas { transform: scaleX(-1); }
 .scanner-top {
   position: relative;

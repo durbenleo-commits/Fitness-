@@ -49,6 +49,10 @@ const LEGS_SETUP =
 const LYING_SIDE_SETUP =
   'Leg das Handy seitlich neben dich auf den Boden, etwa 2 m entfernt, sodass du im Liegen von der Seite ganz zu sehen bist. Nur von der Seite, nicht an Kopf oder Füße.';
 
+/** Leg raises lying: from the side or head-on with the phone at the feet (see frontLegRaiseStep). */
+const LYING_SIDE_OR_FEET_SETUP =
+  'Leg das Handy seitlich oder vor deine Füße auf den Boden: seitlich etwa 2 m entfernt, vor den Füßen etwa 1,5–2 m. Vor den Füßen das Handy leicht erhöht hinstellen, z. B. an ein Buch gelehnt, sodass Schultern, Hüfte und Füße ganz im Bild sind. Von der Seite ist die Erkennung am genauesten.';
+
 /** Exercises the camera can check, with how to set up the phone and which view the detector needs. */
 export const SCANNABLE: Record<string, ScanSpec> = {
   pushups: { kind: 'reps', view: 'any', setup: SIDE_OR_FRONT_SETUP, cue: 'Runter bis die Arme gebeugt sind, dann ganz hoch.', easyCue: 'Knie am Boden lassen. Runter bis die Arme gebeugt sind, dann ganz hoch.' },
@@ -71,7 +75,7 @@ export const SCANNABLE: Record<string, ScanSpec> = {
   pike: { kind: 'reps', view: 'side', setup: 'Stell das Handy seitlich auf den Boden, etwa 2 m entfernt, sodass du von der Seite ganz zu sehen bist. Nur von der Seite, nicht vor deinen Kopf.', cue: 'Hüfte hoch wie ein umgedrehtes V. Kopf Richtung Boden, dann Arme ganz strecken.', easyCue: 'Hüfte nur leicht anheben. Kopf Richtung Boden, dann Arme ganz strecken.' },
   diamond: { kind: 'reps', view: 'any', setup: `${SIDE_OR_FRONT_SETUP} Von vorne prüft die App auch, ob die Hände eng zusammen sind.`, cue: 'Hände unter der Brust zu einer Raute. Runter bis die Arme gebeugt sind, dann ganz hoch.', easyCue: 'Knie am Boden, Hände zu einer Raute. Runter bis die Arme gebeugt sind, dann ganz hoch.' },
   bridge: { kind: 'reps', view: 'side', setup: LYING_SIDE_SETUP, cue: 'Auf dem Rücken, Knie gebeugt: Hüfte hoch, bis Schultern, Hüfte und Knie eine Linie bilden, dann ablegen.', easyCue: 'Auf dem Rücken, Knie gebeugt: Hüfte halb hoch, dann ablegen.' },
-  legraises: { kind: 'reps', view: 'side', setup: LYING_SIDE_SETUP, cue: 'Auf dem Rücken: gestreckte Beine bis senkrecht heben, dann langsam fast ablegen.', easyCue: 'Auf dem Rücken: Knie gebeugt zur Brust heben, dann wieder absenken.' },
+  legraises: { kind: 'reps', view: 'any', setup: LYING_SIDE_OR_FEET_SETUP, cue: 'Auf dem Rücken: gestreckte Beine bis senkrecht heben, dann langsam fast ablegen.', easyCue: 'Auf dem Rücken: Knie gebeugt zur Brust heben, Füße vom Boden, dann wieder absenken.' },
   hollow: { kind: 'hold', view: 'side', setup: LYING_SIDE_SETUP, cue: 'Auf dem Rücken: Schultern und gestreckte Beine knapp über dem Boden halten. Die Zeit läuft nur in der Haltung.', easyCue: 'Auf dem Rücken: Schultern anheben, Knie gebeugt in der Luft halten. Die Zeit läuft nur in der Haltung.' },
   sideplank: { kind: 'hold', view: 'front', setup: 'Leg das Handy etwa 2 m vor dich auf den Boden, sodass du im Seitstütz mit Brust oder Rücken zur Kamera ganz zu sehen bist. Nur von vorne, nicht an Kopf oder Füße.', cue: 'Auf einem Unterarm, Körper gerade von Kopf bis Fuß. Die Zeit läuft nur in der Haltung.', easyCue: 'Auf Unterarm und Knien, Schultern, Hüfte und Knie in einer Linie. Die Zeit läuft nur in der Haltung.' },
   superman: { kind: 'hold', view: 'side', setup: LYING_SIDE_SETUP, cue: 'Auf dem Bauch: Arme gestreckt nach vorn, Brust und Beine anheben. Die Zeit läuft nur in der Haltung.', easyCue: 'Auf dem Bauch: nur die gestreckten Arme anheben, Beine bleiben liegen. Die Zeit läuft nur in der Haltung.' },
@@ -80,7 +84,7 @@ export const SCANNABLE: Record<string, ScanSpec> = {
   jumpsquats: { kind: 'reps', view: 'any', setup: LEGS_SETUP, cue: 'In die Hocke, dann hoch abspringen. Gezählt wird erst der Sprung.', easyCue: 'Schnell halb in die Hocke und ganz aufrichten, ohne Sprung.' },
   handstand: { kind: 'hold', view: 'side', setup: 'Stell das Handy seitlich auf, etwa 2–3 m entfernt, sodass du an der Wand von Händen bis Füßen zu sehen bist. Nur von der Seite, nicht von vorne.', cue: 'Handstand an der Wand, Arme gestreckt. Die Zeit läuft nur in der Haltung.', easyCue: 'Füße auf einem Stuhl, Hände am Boden, Hüfte hoch über den Schultern. Die Zeit läuft nur in der Haltung.' },
   chinups: { kind: 'reps', view: 'any', setup: 'Stell das Handy etwa 2–3 m entfernt vor dich oder seitlich auf, sodass Stange, Kopf und Arme zu sehen sind.', cue: 'Handflächen zu dir. Kinn über die Stange, dann Arme ganz strecken.', easySetup: 'Stell das Handy seitlich auf, etwa 2 m entfernt, sodass du unter der Stange von der Seite ganz zu sehen bist. Nur von der Seite.', easyCue: 'Schräg unter der Stange, Handflächen zu dir: Brust zur Stange ziehen, dann Arme ganz strecken.', easyView: 'side' },
-  kneeraises: { kind: 'reps', view: 'side', setup: 'Stell das Handy seitlich auf, etwa 2–3 m entfernt, sodass du an der Stange von Händen bis Füßen zu sehen bist. Nur von der Seite, nicht von vorne.', cue: 'An der Stange hängen, beide Knie bis über die Hüfte ziehen, dann Beine ganz strecken.', easySetup: LYING_SIDE_SETUP, easyCue: 'Auf dem Rücken: Knie gebeugt zur Brust heben, dann wieder absenken.' },
+  kneeraises: { kind: 'reps', view: 'side', setup: 'Stell das Handy seitlich auf, etwa 2–3 m entfernt, sodass du an der Stange von Händen bis Füßen zu sehen bist. Nur von der Seite, nicht von vorne.', cue: 'An der Stange hängen, beide Knie bis über die Hüfte ziehen, dann Beine ganz strecken.', easySetup: LYING_SIDE_OR_FEET_SETUP, easyView: 'any', easyCue: 'Auf dem Rücken: Knie gebeugt zur Brust heben, Füße vom Boden, dann wieder absenken.' },
   lsit: { kind: 'hold', view: 'side', setup: 'Stell das Handy seitlich auf den Boden, etwa 2 m entfernt, sodass du im Sitzen von der Seite ganz zu sehen bist. Nur von der Seite, nicht von vorne.', cue: 'Hände neben der Hüfte, Arme gestreckt, Po und gestreckte Beine vom Boden heben. Die Zeit läuft nur in der Haltung.', easyCue: 'Hände neben der Hüfte, Arme gestreckt, Po und Füße vom Boden heben, Knie angezogen. Die Zeit läuft nur in der Haltung.' },
   calves: { kind: 'reps', view: 'side', setup: 'Stell das Handy seitlich auf den Boden, etwa 2 m entfernt, sodass du von der Seite ganz und die Füße gut zu sehen sind. Nur von der Seite, nicht von vorne.', cue: 'Beine gestreckt, ganz auf die Zehenspitzen, dann Fersen ganz absenken.', easyCue: 'Mit einer Hand an der Wand halten. Auf die Zehenspitzen, dann Fersen ganz absenken.' },
 };
@@ -163,7 +167,8 @@ export type BodyView = 'side' | 'front';
  * least one sign for it, and no sign against it:
  * - nose (if seen) between the shoulders; from the side it sticks out beyond them,
  * - shoulder→hip distance (if hips seen) short compared to the shoulder width: head-on the torso
- *   points away from the camera and is foreshortened (standing upright it is about 1.3× as long),
+ *   points away from the camera and is foreshortened (standing upright it is about 1.3× as long;
+ *   with the head low, as in a push-up, up to 2× is accepted, see below),
  * - upper arms (if elbows seen) not much longer than the shoulder width; from the side the
  *   shoulders overlap, so the shoulder width is tiny compared to the arms.
  */
@@ -174,15 +179,21 @@ export function bodyView(lm: Point[], aspect = 1): BodyView {
   const sw = dist(ls, rs, aspect);
   if (sw < 0.02) return 'side';
   let signs = 0;
+  // Head low (nose at most 0.35 shoulder widths above the shoulders; standing upright about 0.6–0.75):
+  // lying face down. Then a longer-looking torso is fine (see below).
+  let headLow = false;
   if (vis(lm[NOSE]) > 0.5) {
     const lo = Math.min(ls.x, rs.x);
     const hi = Math.max(ls.x, rs.x);
     const margin = 0.25 * (hi - lo);
     if (lm[NOSE].x < lo - margin || lm[NOSE].x > hi + margin) return 'side';
+    headLow = lm[NOSE].y > avg(ls.y, rs.y) - 0.35 * sw;
     signs++;
   }
   if (vis(lm[L.hip]) > HIP_VIS && vis(lm[R.hip]) > HIP_VIS) {
-    if (dist(mid(ls, rs), mid(lm[L.hip], lm[R.hip]), aspect) > 1.2 * sw) return 'side';
+    // Up to 1.2 shoulder widths, with the head low up to 2: long arms hold the shoulders high at the
+    // top of a push-up and the phone looks down along a long torso (narrow shoulders: about 1.25).
+    if (dist(mid(ls, rs), mid(lm[L.hip], lm[R.hip]), aspect) > (headLow ? 2 : 1.2) * sw) return 'side';
     signs++;
   }
   if (visible(lm, [L.elbow, R.elbow])) {
@@ -234,8 +245,8 @@ function frontPlank(lm: Point[], aspect: number): boolean {
 // ---------- landmark smoothing ----------
 
 /**
- * Smoothed landmarks, kept between frames in the scan state, plus per landmark how many frames in
- * a row the raw point has been far away from the smoothed one (see smoothLandmarks).
+ * Smoothed landmarks, kept between frames in the scan state, plus per landmark for how long (in
+ * 30-fps frames, see FRAME_MS) the raw point has been far away from the smoothed one in a row (see smoothLandmarks).
  */
 export interface LandmarkFilter {
   pts: Point[];
@@ -244,18 +255,33 @@ export interface LandmarkFilter {
 
 /** A raw point further than this from its smoothed position (in body scales, see bodyScale) is a jump. */
 const JUMP_SCALES = 0.6;
-/** A jump is only taken over once it lasted this many frames in a row (2 frames held back). */
+/** A jump is only taken over once it lasted this many 30-fps frames of time (2 frames held back at 30 fps, see smoothLandmarks). */
 const JUMP_FRAMES = 3;
 /** After this long without a frame, the player may really be somewhere else: no holding back. */
 const JUMP_GAP_MS = 250;
 /** One frame at 30 fps, the frame rate the smoothing weights are tuned for. */
 const FRAME_MS = 1000 / 30;
 /**
+ * How many 30-fps frames the time since the last frame stands for (0.5–3). Smoothing weights and
+ * learning rates are tuned per 30-fps frame; phones deliver anything from about 8 to 30 frames a
+ * second, unevenly. Scaled with this (see rate), they work at the same speed per second on every phone.
+ */
+const frameUnits = (dtMs: number) => Math.min(3, Math.max(0.5, dtMs / FRAME_MS));
+/** A per-30-fps-frame weight `k` for a frame that stands for `n` such frames. */
+const rate = (k: number, n: number) => 1 - (1 - k) ** n;
+/**
  * On a slower camera the jump limit grows with the frame time, but at most to this many 30-fps
  * frames (1.2 body scales at 15 fps and below): enough for fast real moves at 10–15 fps, still
  * small enough to hold back single-frame outliers there.
  */
 const JUMP_CAP = 2;
+/**
+ * Exercises whose hands and feet move much faster than the body: in a fast jumping jack the hands
+ * swing about 1 m from the hips to over the head in 2–3 frames at 15 fps, more than the usual jump
+ * limit. A wrong single frame still cannot count there (it would need arms up and feet apart at
+ * once, and a rep lasts at least MIN_REP_MS).
+ */
+const JUMP_SCALE_BY_EXERCISE: Record<string, number> = { jacks: 1.6 };
 
 /**
  * Size of the body in the image for the smoothing: shoulder width, upper arm length or half the
@@ -283,9 +309,10 @@ function bodyScale(lm: Point[], aspect: number): number {
  *   push-up moves the shoulders about 0.1–0.3 body scales per frame, far below that. After a gap
  *   of JUMP_GAP_MS or more since the last frame (`dtMs`; the camera stalled) a jump is taken at once;
  * The visibility itself is averaged (half old, half new), so a flickering visibility does not
- * flip a part between "seen" and "not seen" every frame.
+ * flip a part between "seen" and "not seen" every frame. `jumpScale` widens the jump limit for
+ * exercises with very fast limbs (see JUMP_SCALE_BY_EXERCISE).
  */
-export function smoothLandmarks(prev: LandmarkFilter | undefined, raw: Point[], aspect = 1, dtMs = 0): LandmarkFilter {
+export function smoothLandmarks(prev: LandmarkFilter | undefined, raw: Point[], aspect = 1, dtMs = 0, jumpScale = 1): LandmarkFilter {
   if (!raw.length) return prev ?? { pts: [], jumps: [] };
   if (!prev || prev.pts.length !== raw.length) {
     return { pts: raw.map((p) => ({ x: p.x, y: p.y, visibility: vis(p) })), jumps: raw.map(() => 0) };
@@ -297,7 +324,7 @@ export function smoothLandmarks(prev: LandmarkFilter | undefined, raw: Point[], 
   // (up to JUMP_CAP). Else real fast moves count as jumps (frames skipped, points held back) and
   // the smoothed points lag behind the turning points of a rep, so fast reps never count.
   const frames = dtMs > 0 ? Math.min(3, Math.max(1, dtMs / FRAME_MS)) : 1;
-  const jumpLimit = JUMP_SCALES * Math.min(JUMP_CAP, frames);
+  const jumpLimit = JUMP_SCALES * Math.min(JUMP_CAP, frames) * jumpScale;
   const pts: Point[] = [];
   const jumps: number[] = [];
   raw.forEach((r, i) => {
@@ -307,8 +334,12 @@ export function smoothLandmarks(prev: LandmarkFilter | undefined, raw: Point[], 
     const moved = dist(r, p, aspect) / scale;
     const d = moved / frames;
     if (moved > jumpLimit) {
-      const n = (prev.jumps[i] ?? 0) + 1;
-      const take = n >= JUMP_FRAMES || dtMs >= JUMP_GAP_MS;
+      // Held back for JUMP_FRAMES 30-fps frames of time (about 0.1 s), but always for at least one
+      // frame: on a slow camera (10 fps) a real move is then taken over on the 2nd frame instead of
+      // the 3rd (0.2 s instead of 0.3 s late), and a single wrong frame is still held back.
+      const held = prev.jumps[i] ?? 0;
+      const n = held + frames;
+      const take = (held > 0 && n >= JUMP_FRAMES - 1e-6) || dtMs >= JUMP_GAP_MS;
       pts.push(take ? { x: r.x, y: r.y, visibility } : { x: p.x, y: p.y, visibility });
       jumps.push(take ? 0 : n);
       return;
@@ -340,6 +371,14 @@ export interface PushupRef {
 const ARM_VIS = 0.4;
 /** Default depth with straight arms until the player's own is known: arm length (about 1.5 shoulder widths). */
 const PUSHUP_TOP = 1.5;
+/**
+ * The player's own top is kept within these (arm length in shoulder widths; most adults 1.4–2.0,
+ * with short arms and broad shoulders about 1.0, long arms and narrow shoulders up to about 2.4),
+ * and only learned from frames at least PUSHUP_LEARN deep.
+ */
+const PUSHUP_TOP_MIN = 1.0;
+const PUSHUP_TOP_MAX = 2.4;
+const PUSHUP_LEARN = 0.9;
 
 /**
  * One frame of a push-up seen head-on (phone on the floor in front of the head), on smoothed
@@ -351,18 +390,21 @@ const PUSHUP_TOP = 1.5;
  * Depth = vertical shoulder-to-wrist distance in shoulder widths. With the phone looking straight
  * ahead this is (shoulder height - hand height) / shoulder width, whatever the phone's height: about
  * 1.5 with straight arms (arm length), about 0.75 with the elbows bent at 90° (shoulders about one
- * forearm above the hands) and about 0.35 with the chest near the floor. The old fixed "down below
- * 0.75" sat exactly at a 90° bend, so normal push-ups often never counted as "down". Now the
- * thresholds follow the player's own top (`top`, 1.2–1.8): down below 0.6 x top (0.9 at 1.5, a bend
- * of a bit less than 90°), up above 0.82 x top (1.23), so half reps (about 1.1) still do not count
- * and the gap keeps jitter from counting twice.
+ * forearm above the hands), about 1.0 at a 110° bend (0.75 + 0.75 x cos 70°) and about 0.35 with
+ * the chest near the floor. The old fixed "down below 0.75" sat exactly at a 90° bend, so normal
+ * push-ups often never counted as "down". Now the thresholds follow the player's own top (`top`,
+ * PUSHUP_TOP_MIN–PUSHUP_TOP_MAX): down below 0.68 x top (1.02 at 1.5, an elbow bend of about 110°), up above 0.82 x top
+ * (1.23, about 130°), so half reps (about 1.07 and up) still do not count and the gap keeps jitter
+ * from counting twice. Going below 0.75 x top (1.13) and back up without reaching down sets the
+ * "too shallow" hint (see markShallow).
  *
  * Without the hips, standing and curling the arms looks alike (wrists below the shoulders, coming
  * up toward them). The difference: in a push-up the hands stay on the floor and the shoulders move;
  * in a curl the shoulders stay and the hands move. So, like the pull-up's `hang`, the hand and
  * shoulder positions are taken at the top, and a frame only counts while both wrists stay within
- * 0.35 shoulder widths of there; "down" also needs the shoulders to have dropped by at least 0.4
- * shoulder widths since the top (a 90° push-up drops them by about 0.75). Further checks: shoulders
+ * 0.35 shoulder widths of there; "down" also needs the shoulders to have dropped since the top by
+ * 0.27 x top, at most 0.4 shoulder widths (a 110° push-up drops them by about 0.5, a 90° one by about
+ * 0.75; at down the drop is 0.32 x top, so a low top of 1.2 still fits). Further checks: shoulders
  * roughly level (tilt < 25°) and the hands below the shoulders and not above the elbows (by more than
  * 0.1 shoulder widths). Elbows flaring out could back this up, but head-on the arm is foreshortened
  * and MediaPipe's elbow is unreliable there, so it is not used.
@@ -377,8 +419,8 @@ function frontPushupStep(state: ScanState, base: ScanState, lm: Point[], aspect:
   const scale = ref?.sw ?? sw;
   const shoulderY = avg(ls.y, rs.y);
   const depth = (avg(lw.y, rw.y) - shoulderY) / scale;
-  const top = Math.min(1.8, Math.max(1.2, ref?.top ?? PUSHUP_TOP));
-  const [down, up] = [0.6 * top, 0.82 * top];
+  const top = Math.min(PUSHUP_TOP_MAX, Math.max(PUSHUP_TOP_MIN, ref?.top ?? PUSHUP_TOP));
+  const [down, up] = [FRONT_DOWN * top, FRONT_UP * top];
 
   const level = tilt(ls, rs, aspect) < 25;
   const handsDown = ([[ls, le, lw], [rs, re, rw]] as const).every(([s, e, w]) => w.y > s.y && w.y > e.y - 0.1 * scale);
@@ -390,22 +432,93 @@ function frontPushupStep(state: ScanState, base: ScanState, lm: Point[], aspect:
   if (!(level && handsDown && hipsOk && narrow)) return next;
 
   // Learn from this frame (in the push-up position only). The top jumps up fast and sinks slowly,
-  // and only from frames with fairly straight arms, so the way down hardly pulls it.
+  // and only from frames near the top (above 0.88 x top), so the way down does not pull it.
   const hands = ref?.hands;
   const still = !hands || (dist(lw, hands.l, aspect) < 0.35 * scale && dist(rw, hands.r, aspect) < 0.35 * scale);
-  const dropped = !!hands && (shoulderY - hands.shoulderY) / scale > 0.4;
+  const dropped = !!hands && (shoulderY - hands.shoulderY) / scale > Math.min(0.4, 0.27 * top);
   const atTop = depth >= 0.92 * top;
+  const n = frameUnits((base.lastT ?? 0) - (state.lastT ?? base.lastT ?? 0));
   const learnedTop =
-    depth < 1.1 ? ref?.top : ref?.top === undefined ? depth : depth > ref.top ? ref.top + 0.3 * (depth - ref.top) : depth > 0.75 * ref.top ? ref.top + 0.03 * (depth - ref.top) : ref.top;
+    depth < PUSHUP_LEARN ? ref?.top : ref?.top === undefined ? depth : depth > ref.top ? ref.top + rate(0.3, n) * (depth - ref.top) : depth > 0.88 * ref.top ? ref.top + rate(0.03, n) * (depth - ref.top) : ref.top;
   const pushRef: PushupRef = {
-    sw: !ref ? sw : atTop ? ref.sw + 0.2 * (sw - ref.sw) : ref.sw,
+    sw: !ref ? sw : atTop ? ref.sw + rate(0.2, n) * (sw - ref.sw) : ref.sw,
     top: learnedTop,
     hands: atTop ? { l: { x: lw.x, y: lw.y }, r: { x: rw.x, y: rw.y }, shoulderY } : hands,
   };
   if (!still) return { ...next, pushRef };
   // Without the shoulders going down, the depth may not reach "down" (curling hands toward them).
   const v = dropped ? depth : Math.max(depth, down);
-  return hysteresis({ ...next, inPosition: true, pushRef }, v, down, up);
+  // Rise check (see hysteresis): the shoulders themselves come back up, not only the depth ratio.
+  const counted = hysteresis({ ...next, inPosition: true, pushRef }, v, down, up, -shoulderY);
+  return markShallow(state, counted, v, FRONT_PARTIAL * top, up);
+}
+
+/**
+ * Leg raises lying on the back, seen head-on (phone on the floor at the feet, or at the head). The
+ * hip angle cannot be measured there; instead the ankles' rise above the hips in shoulder widths
+ * (see LIFT_TOP), of the lower ankle, so raising one leg only does not count. Easy (knees bent)
+ * uses the ankles too: from the feet the knees hardly move up, they come toward the chest.
+ * Counted relative to the player's own top (learned like frontPushupStep's); from the feet with
+ * stricter thresholds (LIFT_UP_FEET), and the hips may be hidden by the raised legs for a moment
+ * (HIP_HOLD_MS). Known limit: half raises before any full one are measured against themselves.
+ * Upright the ankles are far below the hips (about −2.4), and the torso must be foreshortened
+ * (lying, LYING_TORSO), so standing or sitting and lifting a knee never counts.
+ */
+function frontLegRaiseStep(state: ScanState, base: ScanState, lm: Point[], aspect: number, easy: boolean): ScanState {
+  const view: BodyView = 'front';
+  const t = base.lastT ?? 0;
+  // From the feet, legs held up can hide the hips: the last seen hip height stands in for a while.
+  const hipsSeen = !missingParts(lm, [L.hip, R.hip], HIP_VIS).length;
+  const kept = !hipsSeen && state.legHip && t - state.legHip.t <= HIP_HOLD_MS ? state.legHip : undefined;
+  const miss = [...missingParts(lm, [L.shoulder, R.shoulder]), ...(kept ? [] : missingParts(lm, [L.hip, R.hip], HIP_VIS)), ...missingParts(lm, [L.ankle, R.ankle])];
+  if (miss.length) return { ...base, bodyVisible: false, inPosition: false, missing: miss, view };
+  const sw = shoulderWidth(lm, aspect);
+  const hipY = kept ? kept.y : avg(lm[L.hip].y, lm[R.hip].y);
+  const legHip = kept ?? { y: hipY, t };
+  const shoulderY = avg(lm[L.shoulder].y, lm[R.shoulder].y);
+  const torso = Math.abs(shoulderY - hipY) / sw;
+  const rise = (hipY - Math.max(lm[L.ankle].y, lm[R.ankle].y)) / sw;
+  // Phone at the head: the shoulders are nearer and show clearly below the hips. Else (at the feet,
+  // or too flat on the floor to tell) the stricter thresholds apply: from the feet the legs come
+  // toward the camera, and a 45° raise already shows 85–90 % of the rise of a full one.
+  const atHead = shoulderY - hipY > LIFT_HEAD * sw;
+  const lim = easy ? LIFT_TOP.easy : atHead ? LIFT_TOP.normal : LIFT_TOP.feet;
+  const upShare = easy || atHead ? LIFT_UP : LIFT_UP_FEET;
+  const lying = torso < LYING_TORSO;
+  const ref = state.liftTop;
+  const n = frameUnits((base.lastT ?? 0) - (state.lastT ?? base.lastT ?? 0));
+  // The top jumps up fast and sinks slowly, and only from frames near it (from the feet only from
+  // frames that reach 'up'), so the way down and half raises do not pull it.
+  const near = Math.max(0.88, upShare);
+  const liftTop = !lying || rise < 0.8 * lim.min ? ref : ref === undefined ? rise : rise > ref ? ref + rate(0.3, n) * (rise - ref) : rise > near * ref ? ref + rate(0.03, n) * (rise - ref) : ref;
+  const top = Math.min(lim.max, Math.max(lim.min, liftTop ?? lim.start));
+  // 0 = legs at the top, 1 = lowered (like the side view's hip angle: 'down' is legs up).
+  const v = 1 - rise / top;
+  const next: ScanState = { ...base, bodyVisible: true, inPosition: false, view, smooth: v, liftTop, legHip };
+  return lying ? hysteresis(next, v, 1 - upShare, 1 - LIFT_DOWN) : next;
+}
+
+/** Head-on push-up thresholds, as shares of the player's top (see frontPushupStep). */
+const FRONT_DOWN = 0.68;
+const FRONT_UP = 0.82;
+/** Halfway between up and down: going below it and back up without reaching down is "too shallow". */
+const FRONT_PARTIAL = 0.75;
+/** Push-ups from the side: elbow angle down below 110° (about Leo's real depth), up above 150°. */
+const SIDE_DOWN = 110;
+const SIDE_UP = 150;
+const SIDE_PARTIAL = 130;
+
+/**
+ * The "too shallow" hint for push-ups: after a top ('up'), the lowest `value` is kept in `dip`
+ * while it is below `partial`; coming back above `upAbove` without having reached 'down' sets
+ * `shallowT` to this frame's time (the UI shows "Zu flach" for a moment). Nothing is counted.
+ * `prev` is the state before this frame, `next` after the shared counter (hysteresis).
+ */
+export function markShallow(prev: ScanState, next: ScanState, value: number, partial: number, upAbove: number): ScanState {
+  if (next.phase !== 'up' || prev.phase !== 'up') return next.dip === undefined ? next : { ...next, dip: undefined };
+  if (value > upAbove) return next.dip === undefined ? next : { ...next, dip: undefined, shallowT: next.lastT ?? 0 };
+  if (value < partial) return { ...next, dip: Math.min(next.dip ?? value, value) };
+  return next;
 }
 
 /**
@@ -454,9 +567,12 @@ const STAND_HIP_SW = 2.3;
  * shoulders look narrower) change it, which is why it is compared with the player's own standing
  * value. One lifted foot (walking) moves the mean ankle by half its height only.
  */
-function hipOverAnkles(lm: Point[], aspect: number): number {
-  return (avg(lm[L.ankle].y, lm[R.ankle].y) - avg(lm[L.hip].y, lm[R.hip].y)) / shoulderWidth(lm, aspect);
+function hipOverAnkles(lm: Point[], aspect: number, sw = shoulderWidth(lm, aspect)): number {
+  return (avg(lm[L.ankle].y, lm[R.ankle].y) - avg(lm[L.hip].y, lm[R.hip].y)) / sw;
 }
+
+/** The shoulder width while standing (image units): taken at once, then followed at 20 % per standing frame. */
+const learnSw = (old: number | undefined, sw: number, standing: boolean, n = 1) => (!standing ? old : old === undefined ? sw : old + rate(0.2, n) * (sw - old));
 
 /**
  * Per leg, seen from the front: vertical drop from the hips to the knee, in that leg's 2D shin
@@ -470,6 +586,22 @@ function thighDrops(lm: Point[], aspect: number): [number, number] {
   const drop = (s: typeof L) => (lm[s.knee].y - hipY) / (dist(lm[s.knee], lm[s.ankle], aspect) || 0.0001);
   return [drop(L), drop(R)];
 }
+
+/**
+ * The player's own standing thigh drop (see thighDrops): the highest value of the less upright
+ * thigh seen on steady frames, at most 1.5. Thigh and shin are about equally long for most people
+ * (about 1.05, THIGH_STAND), but some have shorter thighs (about 0.75 with long shins), and then
+ * "standing" (0.85) was never reached. The limits follow the own value with a 10 % margin, but never
+ * above THIGH_STAND: long thighs, or a few frames with the hips guessed too high, keep the usual
+ * limits (see thighUnit).
+ */
+const learnThigh = (old: number | undefined, drop: number, steady: boolean) => (!steady || drop > 1.5 ? old : old === undefined || drop > old ? drop : old);
+const THIGH_STAND = 1.05;
+const thighUnit = (ref: number | undefined) => Math.min(THIGH_STAND, 1.1 * (ref ?? THIGH_STAND));
+/** Standing: both thighs at least this share of the own standing drop (0.85 at 1.05). */
+const thighStanding = (drops: number[], ref: number | undefined) => Math.min(...drops) > 0.81 * thighUnit(ref);
+/** Knees bent: the more bent thigh below `share` of the own standing drop (0.67: 0.7 at 1.05). */
+const thighBent = (drops: number[], ref: number | undefined, share: number) => Math.min(...drops) < share * thighUnit(ref);
 
 const FRONT_LEG_PARTS = [L.shoulder, R.shoulder, L.hip, R.hip, L.knee, R.knee, L.ankle, R.ankle];
 const FRONT_ARM_PARTS = [L.shoulder, R.shoulder, L.elbow, R.elbow, L.wrist, R.wrist];
@@ -515,11 +647,11 @@ export interface Stand {
  * forward); moving only the arms leaves the shoulders where they are, even when MediaPipe drags the
  * hip points toward the hands. Without a standing value nothing is real yet.
  */
-function bodyDrop(old: Stand | undefined, hipY: number, shoulderY: number, feetY: number, standing: boolean, minShare: number): { stand: Stand | undefined; real: boolean } {
+function bodyDrop(old: Stand | undefined, hipY: number, shoulderY: number, feetY: number, standing: boolean, minShare: number, n = 1): { stand: Stand | undefined; real: boolean } {
   const hip = feetY - hipY;
   const shoulder = feetY - shoulderY;
-  // Up fast (50 % per frame), down slowly (5 %): the first frames of a descent still pass as standing.
-  const follow = (o: number, v: number) => o + (v > o ? 0.5 : 0.05) * (v - o);
+  // Up fast (50 % per 30-fps frame), down slowly (5 %): the first frames of a descent still pass as standing.
+  const follow = (o: number, v: number) => o + rate(v > o ? 0.5 : 0.05, n) * (v - o);
   const stand = !standing ? old : !old ? { hip, shoulder } : { hip: follow(old.hip, hip), shoulder: follow(old.shoulder, shoulder) };
   if (!stand || stand.hip <= 0) return { stand, real: false };
   const hipDrop = stand.hip - hip;
@@ -527,11 +659,18 @@ function bodyDrop(old: Stand | undefined, hipY: number, shoulderY: number, feetY
 }
 
 /**
+ * Body height for the rise check (see hysteresis): mean height of hips and shoulders above the feet,
+ * in image units. Both sides are averaged: from the side MediaPipe may swap the near and the hidden
+ * leg from frame to frame, but hips and shoulders of both sides stay close together.
+ */
+const bodyHeight = (lm: Point[], feetY: number) => feetY - avg(lm[L.hip].y, lm[R.hip].y, lm[L.shoulder].y, lm[R.shoulder].y);
+
+/**
  * The player's own standing value of a height measure (see hipOverAnkles), learned only from
  * frames where the player stands: it jumps up at once and follows lower values slowly.
  */
-const learnStand = (old: number | undefined, raw: number, standing: boolean) =>
-  !standing ? old : old === undefined || raw > old ? raw : old + 0.05 * (raw - old);
+const learnStand = (old: number | undefined, raw: number, standing: boolean, n = 1) =>
+  !standing ? old : old === undefined || raw > old ? raw : old + rate(0.05, n) * (raw - old);
 
 /**
  * Exercises where the hands hold on to something (bar, bench, floor) and the body moves: dips,
@@ -557,10 +696,10 @@ const handStill = (ref: Support | undefined, wrist: Point, aspect: number) => !!
 const armLength = (lm: Point[], s: typeof L, aspect: number) => dist(lm[s.shoulder], lm[s.elbow], aspect) + dist(lm[s.elbow], lm[s.wrist], aspect) || 0.0001;
 
 /** Face down (prone): nose clearly below the ear in the image. Face up: clearly above. Unknown if not seen. */
-function faceDir(lm: Point[], s: typeof L): 'down' | 'up' | undefined {
+function faceDir(lm: Point[], s: typeof L, aspect: number): 'down' | 'up' | undefined {
   const [n, e] = [lm[NOSE], lm[s.ear]];
   if (vis(n) <= 0.5 || vis(e) <= 0.5) return undefined;
-  const d = Math.hypot(n.x - e.x, n.y - e.y);
+  const d = dist(n, e, aspect);
   if (n.y - e.y > 0.4 * d && d > 0) return 'down';
   if (e.y - n.y > 0.4 * d && d > 0) return 'up';
   return undefined;
@@ -596,15 +735,33 @@ export interface ScanState {
   // from both views: standing hip and shoulder heights in image units (see bodyDrop)
   standRef?: number;
   stand?: Stand;
+  // squats and lunges head-on: the shoulder width while standing, the unit of standRef (see learnSw),
+  // and the player's own standing thigh drop (see learnThigh)
+  swRef?: number;
+  thighRef?: number;
   // forearm plank head-on: where the shoulders were (follows slowly); the time only runs while
   // the shoulders stay near it
   plankRef?: Point;
   // the shared rep counter's guards (see RepTrack; the phase itself is `phase`)
   track?: Omit<RepTrack, 'phase'>;
+  // the body's own height at the top and the bottom of the current rep (see Rise, hysteresis)
+  rise?: Rise;
   // the stable view (see settleView)
   viewLock?: ViewLock;
+  // push-ups: the lowest value since the last top while it was clearly below it but not yet 'down',
+  // and the time of the last rep that came back up without reaching 'down' (see markShallow)
+  dip?: number;
+  shallowT?: number;
   // jump squats: image height of the floor under the feet (mean ankle y, follows slowly; see step)
   floor?: number;
+  // jumping jacks: the player's own feet spread when open, in shoulder widths (see step)
+  jackOpen?: number;
+  // jumping jacks: the feet spread on the last closed frame, in shoulder widths (see step)
+  jackClosed?: number;
+  // leg raises head-on: the player's own highest ankle rise above the hips, in shoulder widths (see step)
+  liftTop?: number;
+  // leg raises head-on: the last clearly seen hip height (image y) and when (see frontLegRaiseStep)
+  legHip?: { y: number; t: number };
   // exercises where the hands hold on (bar, bench, floor) and the body moves: where the near wrist
   // and shoulder were at the last frame at the top (see Support)
   support?: Support;
@@ -798,21 +955,44 @@ const MIN_DOWN_MS = 120;
  * last frame above the 'up' threshold to the first one above it again, which is shorter than the
  * whole movement (the time spent at the top is not in it): a fast real squat of 0.7 s measures
  * about 0.45 s. Fast real reps take about: push-ups and squats 0.7–1 s, jumping jacks and calf
- * raises 0.5–0.7 s, one knee drive of a fast mountain climber about 0.4 s per leg. Burpees: only the plank part lies between 'up' and 'up' (crouching
+ * raises 0.5–0.7 s, one knee drive of a fast mountain climber about 0.4 s per leg. Jumping jacks: a hip-width landing
+ * already counts as closed (see step), so of a fast 0.6 s jack only about 0.27 s lie between closed and closed. Burpees: only the plank part lies between 'up' and 'up' (crouching
  * already counts as up head-on), about 0.5–1 s. Jump squats: 'up' is the jump, and before the first
  * one only the squat itself is measured (about 0.4–0.6 s).
  */
 const DEFAULT_REP_MS = 400;
-const MIN_REP_MS: Record<string, number> = { jacks: 300, calves: 300, mountain: 250, burpees: 400, jumpsquats: 350 };
+const MIN_REP_MS: Record<string, number> = { jacks: 250, calves: 300, mountain: 250, burpees: 400, jumpsquats: 350 };
 const minRepMs = (id: string) => MIN_REP_MS[id] ?? DEFAULT_REP_MS;
+
+/** How long a 'down' must last: frames (30-fps frames, see trackStep) and ms. */
+export interface MinDown {
+  frames: number;
+  ms: number;
+}
+/**
+ * Exercises whose 'down' is naturally very short (MIN_DOWN_FRAMES / MIN_DOWN_MS otherwise): the
+ * open position of a fast jumping jack lasts only about 100–150 ms, at 10–15 fps one or two
+ * frames. `minRep` still keeps single bad frames from counting.
+ */
+const MIN_DOWN: Record<string, MinDown> = { jacks: { frames: 1, ms: 60 } };
+const DEFAULT_MIN_DOWN: MinDown = { frames: MIN_DOWN_FRAMES, ms: MIN_DOWN_MS };
+const minDown = (id: string) => MIN_DOWN[id] ?? DEFAULT_MIN_DOWN;
 
 /**
  * Hysteresis with guards, for one track: 'down' below `downBelow`, a rep when coming back above
  * `upAbove` (the gap keeps jitter from counting twice). The rep only counts if the 'down' lasted
- * MIN_DOWN_FRAMES frames and MIN_DOWN_MS, and the whole rep at least `minRep` ms; otherwise the
+ * `down` (MIN_DOWN_FRAMES frames and MIN_DOWN_MS unless the exercise has its own, see MIN_DOWN), and the whole rep at least `minRep` ms; otherwise the
  * phase still goes back to 'up', so the next real rep counts normally.
  */
-export function trackStep(tr: RepTrack, value: number, downBelow: number, upAbove: number, t: number, minRep: number): { track: RepTrack; rep: boolean } {
+export function trackStep(
+  tr: RepTrack,
+  value: number,
+  downBelow: number,
+  upAbove: number,
+  t: number,
+  minRep: number,
+  down: MinDown = DEFAULT_MIN_DOWN,
+): { track: RepTrack; rep: boolean } {
   // `downN` counts 30-fps frames: on a slower camera one frame stands for up to 2 of them (a frame
   // 66 ms or more after the last one), else a real fast rep that shows only one frame below the
   // threshold at 10–15 fps never counts. Single bad frames are still stopped by `minRep`.
@@ -823,23 +1003,111 @@ export function trackStep(tr: RepTrack, value: number, downBelow: number, upAbov
   }
   if (value > upAbove) {
     const rep =
-      tr.phase === 'down' && (tr.downN ?? 0) >= MIN_DOWN_FRAMES - 1e-6 && t - (tr.downT ?? t) >= MIN_DOWN_MS && t - (tr.upT ?? t) >= minRep;
+      tr.phase === 'down' && (tr.downN ?? 0) >= down.frames - 1e-6 && t - (tr.downT ?? t) >= down.ms && t - (tr.upT ?? t) >= minRep;
     return { track: { phase: 'up', upT: t, prevT: t }, rep };
   }
   // In the gap before the first 'up' (start of the scan): the first rep starts at the last such frame.
   return { track: { ...tr, ...(tr.phase === 'unknown' ? { upT: t } : {}), prevT: t }, rep: false };
 }
 
-/** The shared counter on the scan state (phase in `phase`, the rest in `track`); `lastT` is this frame's time. */
-function hysteresis(state: ScanState, value: number, downBelow: number, upAbove: number): ScanState {
+/**
+ * Second check for the end of a rep (see hysteresis): a body height in image units (larger = higher,
+ * e.g. hips and shoulders above the feet), independent of the main value. `top` is the body height
+ * on the last frame at the top, `low` the lowest since the phase went 'down', `since`
+ * when the main value first said 'up' while the body had not risen yet.
+ */
+export interface Rise {
+  top?: number;
+  low?: number;
+  since?: number;
+  // while waiting (since set): the highest body height seen since then
+  peak?: number;
+}
+/** A rep only ends once the body has come back up this share of the way from its lowest point to its top. */
+const RISE_SHARE = 0.5;
+/**
+ * The main value has said 'up' this long while the body never rose: the phase goes back to 'up'
+ * without counting (the player stepped back, or a measure stayed wrong), so the next rep counts.
+ * Long enough for a slow squat with a long glitch at the bottom (it ends once the body is up).
+ */
+const RISE_GIVE_UP_MS = 2500;
+
+/**
+ * The shared counter on the scan state (phase in `phase`, the rest in `track`); `lastT` is this frame's time.
+ *
+ * `body` (optional) is a second, independent height of the body (see Rise). With it, a rep only ends
+ * when the body has really come back up: at least RISE_SHARE of the way from this rep's lowest
+ * point back to the last top. The main value alone comes from one joint angle or one ratio per frame
+ * and can jump for a few frames at the bottom (from the side MediaPipe swaps to the hidden leg or arm
+ * and guesses it straight; head-on a narrower shoulder line or hips guessed too high raise the hip
+ * ratio). Without this check such a jump ended the rep at the bottom, and standing up counted a
+ * second one: one squat, two reps.
+ */
+function hysteresis(state: ScanState, value: number, downBelow: number, upAbove: number, body?: number): ScanState {
   const t = state.lastT ?? 0;
-  const { track, rep } = trackStep({ ...state.track, phase: state.phase }, value, downBelow, upAbove, t, minRepMs(state.exerciseId));
+  const r = state.rise;
+  if (body !== undefined && state.phase === 'down' && value > upAbove && r?.top !== undefined && r.low !== undefined) {
+    const low = Math.min(r.low, body);
+    if (body < low + RISE_SHARE * (r.top - low)) {
+      const since = r.since ?? t;
+      if (t - since < RISE_GIVE_UP_MS) {
+        // Not back up yet: the frame stays in the gap, the rep is not over.
+        return { ...state, track: { ...state.track, prevT: t }, rise: { ...r, low, since, peak: Math.max(r.peak ?? body, body) } };
+      }
+      // Given up: back to 'up' without counting.
+      return { ...state, phase: 'up', track: { upT: t, prevT: t }, rise: { top: body } };
+    }
+  }
+  const { track, rep } = trackStep({ ...state.track, phase: state.phase }, value, downBelow, upAbove, t, minRepMs(state.exerciseId), minDown(state.exerciseId));
   const { phase, ...rest } = track;
-  return { ...state, phase, track: rest, reps: state.reps + (rep ? 1 : 0) };
+  let rise = r;
+  if (body !== undefined) {
+    // Waited for the rise, but the next rep already goes down (the player stood up while stepping
+    // back, so the body looks smaller): that wait was the top. The rep is lost, the next ones count.
+    // Between up and down the wait goes on.
+    if (phase === 'down' && state.phase === 'down' && r?.since !== undefined) rise = value < downBelow ? { top: r.peak ?? r.top, low: body } : { ...r, low: Math.min(r.low ?? body, body) };
+    else if (phase === 'down') rise = { top: r?.top, low: state.phase === 'down' ? Math.min(r?.low ?? body, body) : body };
+    // The top is the body height on the last frame at the top, not the highest one: a player who
+    // starts near the phone and steps back looks smaller, and an old, larger top would never be reached again.
+    else if (value > upAbove) rise = { top: body };
+  }
+  return { ...state, phase, track: rest, reps: state.reps + (rep ? 1 : 0), rise };
 }
 
 /** Map a two-state pose to a pseudo-angle (active = 0, rest = 180) so the shared hysteresis applies. */
 const pseudo = (active: boolean, rest: boolean) => (active ? 0 : rest ? 180 : 90);
+
+/** Jumping jacks: open from this feet spread on (shoulder widths), closed below this at least (see step). */
+const JACK_OPEN = 1.4;
+const JACK_CLOSED = 1.1;
+/** Jumping jacks: open needs the feet this many shoulder widths wider than on the last closed frame. */
+const JACK_STEP = 0.4;
+/** Jumping jacks: feet visibility needed (lower than usual, the feet blur during the jump). */
+const JACK_FEET_VIS = 0.3;
+
+/**
+ * Leg raises head-on (phone on the floor at the feet or the head): the ankles' rise above the hips
+ * in shoulder widths. Straight legs held up are about 1.5–3 (depending on how high the phone is),
+ * lowered legs about 0 or below. The player's own top is learned (LIFT_TOP until then, clamped);
+ * easy (knees bent, feet lifted with the shins about level) reaches less.
+ */
+const LIFT_TOP = {
+  normal: { start: 2.0, min: 1.5, max: 3.0 },
+  // phone at the feet (straight legs): the rise peaks near 75° and is about 2.1–3.6 at the top
+  feet: { start: 2.2, min: 2.0, max: 4.0 },
+  easy: { start: 1.3, min: 1.0, max: 2.5 },
+};
+/** Leg raises head-on: legs up from this share of the top on, down below this share. */
+const LIFT_UP = 0.8;
+/** From the feet (straight legs): 45° raises reach 0.65–0.9 of the top, full ones 0.96–1. */
+const LIFT_UP_FEET = 0.93;
+/** Phone at the head: shoulders at least this many shoulder widths below the hips in the picture. */
+const LIFT_HEAD = 0.05;
+/** Leg raises head-on: the last seen hip height is used this long while the hips are hidden. */
+const HIP_HOLD_MS = 1500;
+const LIFT_DOWN = 0.35;
+/** Lying, head-on: the torso is foreshortened, shoulders at most this many shoulder widths above or below the hips (standing or sitting upright about 1.4). */
+const LYING_TORSO = 1.2;
 
 // ---------- stable view ----------
 
@@ -875,14 +1143,31 @@ const VIEW_RESET: Partial<ScanState> = {
   phase: 'unknown',
   smooth: null,
   track: undefined,
+  rise: undefined,
   arms: undefined,
   legs: undefined,
   standRef: undefined,
+  swRef: undefined,
+  thighRef: undefined,
   stand: undefined,
   pushRef: undefined,
   plankRef: undefined,
   support: undefined,
+  dip: undefined,
+  jackOpen: undefined,
+  jackClosed: undefined,
+  liftTop: undefined,
+  legHip: undefined,
 };
+
+/**
+ * The camera picture was turned (the phone was rotated, see orientation.ts): the landmarks jump to
+ * other places, so the smoothing, the view and everything measured in the old picture start over.
+ * What was counted (reps, hold time, stretch progress) is kept.
+ */
+export function resetForTurn(state: ScanState): ScanState {
+  return { ...state, ...VIEW_RESET, lmSmooth: undefined, viewLock: undefined, view: undefined, missing: undefined, wrongView: undefined };
+}
 
 /** Exercises that run another exercise's detector: chin-ups like pull-ups, the easy kneeraises and jump squats. */
 function alias(id: string, easy: boolean): string {
@@ -940,7 +1225,7 @@ const jumping = (f: LandmarkFilter | undefined, idx: number[]) => !!f && idx.som
  */
 export function step(state: ScanState, lm: Point[] | undefined, t: number, aspect = 1, easy = false): ScanState {
   const valid = !!lm && lm.length >= 29;
-  const lmSmooth = valid ? smoothLandmarks(state.lmSmooth, lm, aspect, state.lastT === null ? 0 : t - state.lastT) : state.lmSmooth;
+  const lmSmooth = valid ? smoothLandmarks(state.lmSmooth, lm, aspect, state.lastT === null ? 0 : t - state.lastT, JUMP_SCALE_BY_EXERCISE[state.exerciseId] ?? 1) : state.lmSmooth;
   // No person found: run the detector on an empty frame, so it reports all its parts as missing.
   const pts = valid && lmSmooth ? lmSmooth.pts : [];
   const id = alias(state.exerciseId, easy);
@@ -954,7 +1239,7 @@ export function step(state: ScanState, lm: Point[] | undefined, t: number, aspec
   // Another view is showing up (not yet taken over): this frame is judged in the old view's terms,
   // so it may neither count nor move the counters; the UI hints still come through.
   const frozen: Partial<ScanState> = viewLock.cand
-    ? { reps: cur.reps, phase: cur.phase, track: cur.track, arms: cur.arms, legs: cur.legs, holdMs: cur.holdMs, poseMs: cur.poseMs, poseIndex: cur.poseIndex, poseName: cur.poseName, inPosition: false }
+    ? { reps: cur.reps, phase: cur.phase, track: cur.track, rise: cur.rise, dip: cur.dip, shallowT: cur.shallowT, arms: cur.arms, legs: cur.legs, holdMs: cur.holdMs, poseMs: cur.poseMs, poseIndex: cur.poseIndex, poseName: cur.poseName, inPosition: false }
     : {};
   return { ...out, ...frozen, exerciseId: state.exerciseId };
 }
@@ -968,7 +1253,11 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
   const base: ScanState = { ...rest, lastT: t };
   const s = side(pts);
   const P = (i: number) => pts[i];
-  const ema = (v: number) => (state.smooth === null ? v : state.smooth * 0.5 + v * 0.5);
+  // Per-frame weights below are tuned for 30 fps; `n` scales them to this frame's time (see rate).
+  const n = frameUnits(dt);
+  /** Half old, half new per 30-fps frame (about 50 ms behind), on any frame rate. */
+  const mix = (old: number | null, v: number) => (old === null ? v : old + rate(0.5, n) * (v - old));
+  const ema = (v: number) => mix(state.smooth, v);
   const hold = (ok: boolean): ScanState => ({ ...base, bodyVisible: true, inPosition: ok, holdMs: state.holdMs + (ok ? dt : 0) });
   const lost = (missing: string[], extra: Partial<ScanState> = {}): ScanState => ({ ...base, bodyVisible: false, inPosition: false, missing, ...extra });
   /** The needed parts that are not clearly visible; empty when all are seen. */
@@ -999,10 +1288,13 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const miss = need([s.shoulder, s.elbow, s.wrist, s.hip]);
       if (miss.length) return lost(miss, { view });
       // Only count with the body roughly horizontal, so arm bends while standing do not count.
+      // Down below 110° at the elbow, up above 150° (SIDE_DOWN, SIDE_UP); shallower dips only set the hint.
       const flat = tilt(P(s.shoulder), P(s.hip), aspect) < 45;
       const a = ema(angle(P(s.shoulder), P(s.elbow), P(s.wrist), aspect));
       const next = { ...base, bodyVisible: true, smooth: a, view };
-      return flat ? hysteresis(next, a, 100, 150) : next;
+      // Rise check (see hysteresis): the shoulders themselves come back up (image height, both sides).
+      const body = -avg(P(L.shoulder).y, P(R.shoulder).y);
+      return flat ? markShallow(state, hysteresis(next, a, SIDE_DOWN, SIDE_UP, body), a, SIDE_PARTIAL, SIDE_UP) : next;
     }
     case 'squats':
     case 'lunges': {
@@ -1021,23 +1313,29 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
         const view: BodyView = 'front';
         const miss = need(FRONT_LEG_PARTS);
         if (miss.length) return lost(miss, { view });
-        const raw = hipOverAnkles(pts, aspect);
         const drops = thighDrops(pts, aspect);
-        const standing = steady && Math.min(...drops) > 0.85;
-        const standRef = learnStand(state.standRef, raw, standing);
+        const thighRef = learnThigh(state.thighRef, Math.min(...drops), steady);
+        const standing = steady && thighStanding(drops, thighRef);
+        // Measured in shoulder widths, but never in a narrower one than while standing (swRef): at the
+        // bottom the arms reach forward and the shoulder points move inward (or the player turns a
+        // little), which raised the hip ratio. Leaning toward the phone makes them look wider; that is kept.
+        const sw = shoulderWidth(pts, aspect);
+        const swRef = learnSw(state.swRef, sw, standing, n);
+        const raw = hipOverAnkles(pts, aspect, Math.max(sw, swRef ?? sw));
+        const standRef = learnStand(state.standRef, raw, standing, n);
         const h = ema(raw / (standRef ?? STAND_HIP_SW));
         // Lunges: standing up in the split stance (instead of with the feet together) is lower.
         const [down, up] = lunge ? [0.7, 0.82] : easy ? [0.8, 0.9] : [0.7, 0.88];
         // Knees bent: the more bent thigh at most 0.7 shin lengths above its knee (easy 0.8;
         // standing about 1.05, at a hip ratio of 0.7 about 0.4, at 0.8 about 0.6).
-        const bent = Math.min(...drops) < (easy && !lunge ? 0.8 : 0.7);
+        const bent = thighBent(drops, thighRef, easy && !lunge ? 0.76 : 0.67);
         // Standing heights for bodyDrop: from upright thighs, or from frames back at the top (the
         // split stance of a lunge never has both thighs upright).
         const top = steady && h > up;
-        const d = bodyDrop(state.stand, avg(P(L.hip).y, P(R.hip).y), avg(P(L.shoulder).y, P(R.shoulder).y), avg(P(L.ankle).y, P(R.ankle).y), standing || top, 0.12);
-        const next = { ...base, bodyVisible: true, smooth: h, view, standRef, stand: d.stand };
+        const d = bodyDrop(state.stand, avg(P(L.hip).y, P(R.hip).y), avg(P(L.shoulder).y, P(R.shoulder).y), avg(P(L.ankle).y, P(R.ankle).y), standing || top, 0.12, n);
+        const next = { ...base, bodyVisible: true, smooth: h, view, standRef, swRef, thighRef, stand: d.stand };
         if (!steady) return next;
-        return hysteresis(next, bent && d.real ? h : Math.max(h, down), down, up);
+        return hysteresis(next, bent && d.real ? h : Math.max(h, down), down, up, bodyHeight(pts, avg(P(L.ankle).y, P(R.ankle).y)));
       }
       const view: BodyView = 'side';
       const legs = lunge ? [L, R] : [s];
@@ -1050,26 +1348,45 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       // height, 130° about 10 %): at least 12 %, easy 6 %. Lunges: the feet are the lower ankle.
       const ankleY = Math.max(...legs.map((g) => P(g.ankle).y));
       const hipY = avg(...legs.map((g) => P(g.hip).y));
-      const d = bodyDrop(state.stand, hipY, P(s.shoulder).y, ankleY, steady && k > 160, easy ? 0.06 : 0.12);
+      const d = bodyDrop(state.stand, hipY, P(s.shoulder).y, ankleY, steady && k > 160, easy ? 0.06 : 0.12, n);
       const a = ema(k);
       const next = { ...base, bodyVisible: true, smooth: a, view, stand: d.stand };
       if (!steady) return next;
-      return hysteresis(next, d.real ? a : Math.max(a, down), down, up);
+      return hysteresis(next, d.real ? a : Math.max(a, down), down, up, bodyHeight(pts, Math.max(P(L.ankle).y, P(R.ankle).y)));
     }
     case 'jacks': {
       // Legs and arms open sideways: invisible from the side.
       const view = seen;
       const wrong = wrongView(view, 'front');
       if (wrong) return wrong;
-      const miss = need([L.shoulder, R.shoulder, L.wrist, R.wrist, L.ankle, R.ankle]);
+      // During the jump hands and feet blur and their visibility dips; a lower threshold for them
+      // keeps the count going (a frame that still misses them keeps the phase, see `lost`).
+      const miss = [...need([L.shoulder, R.shoulder]), ...missingParts(pts, [L.wrist, R.wrist], ARM_VIS), ...missingParts(pts, [L.ankle, R.ankle], JACK_FEET_VIS)];
       if (miss.length) return lost(miss, { view });
-      const shoulderW = Math.abs(P(L.shoulder).x - P(R.shoulder).x) || 0.0001;
-      const feet = Math.abs(P(L.ankle).x - P(R.ankle).x) / shoulderW;
+      const shoulderW = Math.abs(P(L.shoulder).x - P(R.shoulder).x) * aspect || 0.0001;
+      const feet = (Math.abs(P(L.ankle).x - P(R.ankle).x) * aspect) / shoulderW;
+      const shoulderY = avg(P(L.shoulder).y, P(R.shoulder).y);
+      // Open: both hands above the shoulders and the feet clearly apart (at least JACK_OPEN shoulder
+      // widths, so waving the arms with the feet together never counts).
+      // The feet must also open by JACK_STEP from where they last stood closed: after wide jacks
+      // "closed" reaches up to a medium stance, and waving the arms there must not count.
       const armsUp = P(L.wrist).y < P(L.shoulder).y && P(R.wrist).y < P(R.shoulder).y;
-      const armsDown = P(L.wrist).y > P(L.shoulder).y && P(R.wrist).y > P(R.shoulder).y;
+      const open = armsUp && feet > JACK_OPEN && (state.jackClosed === undefined || feet >= state.jackClosed + JACK_STEP);
+      // Learn the player's own open spread: it jumps up at once and sinks slowly.
+      const ref = state.jackOpen;
+      const jackOpen = !open ? ref : ref === undefined || feet > ref ? feet : ref + rate(0.05, n) * (feet - ref);
+      // Closed: the hands on average at least half a shoulder width below the shoulders (not yet on
+      // the way down at shoulder height) and the feet back together. Many players land in a hip-width stance (0.8–1.1
+      // shoulder widths), so "together" is relative to the own open spread: below 70 % of it, at
+      // least JACK_CLOSED, and always 0.4 shoulder widths below it. Lifting only the legs never
+      // reaches "open", so it does not count either.
+      const closeBelow = Math.max(JACK_CLOSED, Math.min(0.7 * (jackOpen ?? JACK_OPEN), (jackOpen ?? JACK_OPEN) - 0.4));
+      const armsDown = avg(P(L.wrist).y, P(R.wrist).y) > shoulderY + 0.5 * shoulderW;
+      const closed = armsDown && feet < closeBelow;
+      const jackClosed = closed ? feet : state.jackClosed;
       // map to a pseudo-angle: open = 0, closed = 180, so the shared hysteresis applies
-      const v = pseudo(armsUp && feet > 1.4, armsDown && feet < 1.1);
-      return hysteresis({ ...base, bodyVisible: true, smooth: v, view }, v, 45, 135);
+      const v = pseudo(open, closed);
+      return hysteresis({ ...base, bodyVisible: true, smooth: v, view, jackOpen, jackClosed }, v, 45, 135);
     }
     case 'pullups': {
       if (easy) {
@@ -1128,7 +1445,8 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
         const shoulders = mid(P(L.shoulder), P(R.shoulder));
         const ref = state.plankRef;
         const still = !ref || dist(shoulders, ref, aspect) < 0.25 * shoulderWidth(pts, aspect);
-        const plankRef = !ref ? shoulders : { x: ref.x + 0.03 * (shoulders.x - ref.x), y: ref.y + 0.03 * (shoulders.y - ref.y) };
+        const k = rate(0.03, n);
+        const plankRef = !ref ? shoulders : { x: ref.x + k * (shoulders.x - ref.x), y: ref.y + k * (shoulders.y - ref.y) };
         return { ...hold(frontPlank(pts, aspect) && still), view, plankRef };
       }
       // Easy: knee plank, so the line runs shoulder–hip–knee instead of to the ankle.
@@ -1149,7 +1467,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const wallsitDrop = (standing: boolean, feetY: number, shoulderY: number) => {
         const steady = !jumping(state.lmSmooth, FRONT_LEG_PARTS);
         const hipY = seen === 'front' ? avg(P(L.hip).y, P(R.hip).y) : P(s.hip).y;
-        const d = bodyDrop(state.stand, hipY, shoulderY, feetY, steady && standing, easy ? 0.08 : 0.12);
+        const d = bodyDrop(state.stand, hipY, shoulderY, feetY, steady && standing, easy ? 0.08 : 0.12, n);
         return { stand: d.stand, real: steady && (!d.stand || d.real) };
       };
       if (seen === 'front') {
@@ -1210,7 +1528,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
           const c = frontCurl(pts, arm, aspect);
           const last = prev[i].smooth;
           if (c === null || !upright) return prev[i];
-          const v = last === null ? c : last * 0.5 + c * 0.5;
+          const v = mix(last, c);
           // "down" = curled; a rep completes when the arm hangs straight again (with the rep guards)
           const { track, rep } = trackStep(prev[i], v, 0.4, 1.2, t, minRepMs(id));
           return { ...track, smooth: v, reps: prev[i].reps + (rep ? 1 : 0) };
@@ -1290,7 +1608,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       // shoulder–hip height in shoulder widths below 0.85× the player's own upright value, learned
       // from frames with the hands above the hips (about cos of the hinge: 0.57 at 55°).
       const gap = torso / shoulderWidth(pts, aspect);
-      const standRef = front ? learnStand(state.standRef, gap, !bottom) : state.standRef;
+      const standRef = front ? learnStand(state.standRef, gap, !bottom, n) : state.standRef;
       const hinged = front ? standRef !== undefined && gap < 0.85 * standRef : tilt(P(s.shoulder), P(s.hip), aspect) < 65;
       const v = pseudo(top, bottom && hinged);
       return hysteresis({ ...base, bodyVisible: true, smooth: v, view, standRef }, v, 45, 135);
@@ -1347,7 +1665,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       let reps = state.reps;
       const legs = [L, R].map((leg, i) => {
         const raw = angle(P(leg.shoulder), P(leg.hip), P(leg.knee), aspect);
-        const a = prev[i].smooth === null ? raw : prev[i].smooth! * 0.5 + raw * 0.5;
+        const a = mix(prev[i].smooth, raw);
         const { track, rep } = trackStep(prev[i], a, 100, 140, t, minRepMs(id));
         if (rep) reps += 1;
         return { ...track, smooth: a };
@@ -1437,7 +1755,8 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
     case 'legraises': {
       const hanging = state.exerciseId === 'kneeraises';
       const view = seen;
-      const wrong = wrongView(view, 'side');
+      // Hanging knee raises only from the side; leg raises lying also head-on (see frontLegRaiseStep).
+      const wrong = hanging ? wrongView(view, 'side') : null;
       if (wrong) return wrong;
       if (hanging) {
         // Hanging from the bar: hands well above the shoulders, both knees pulled up (hip angle
@@ -1456,6 +1775,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
         const next = { ...base, bodyVisible: true, smooth: a, view, support };
         return hangs ? hysteresis(next, still ? a : Math.max(a, 105), 105, 150) : next;
       }
+      if (view === 'front') return frontLegRaiseStep(state, base, pts, aspect, easy);
       // Lying on the back, torso flat. Normal: straight legs (knee > 140°), hip angle to the ankle
       // from about 180° (legs down) to below 110° (legs up). Easy: bent knees, hip angle to the knee.
       const miss = need(easy ? [s.shoulder, s.hip, s.knee] : [s.shoulder, s.hip, s.knee, s.ankle]);
@@ -1486,7 +1806,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
         : angle(P(s.hip), P(s.knee), P(s.ankle), aspect) > 150 &&
           P(s.ankle).y < P(s.hip).y - 0.08 * dist(P(s.hip), P(s.ankle), aspect) &&
           tilt(P(s.hip), P(s.ankle), aspect) < 45;
-      return { ...hold(shouldersUp && legs && faceDir(pts, s) !== 'down'), view };
+      return { ...hold(shouldersUp && legs && faceDir(pts, s, aspect) !== 'down'), view };
     }
     case 'superman': {
       const view = seen;
@@ -1504,7 +1824,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const armsUp = P(s.wrist).y < P(s.shoulder).y - (easy ? 0.1 * T : 0) && tilt(P(s.shoulder), P(s.wrist), aspect) < 50;
       const chestUp = easy || P(s.hip).y - P(s.shoulder).y > 0.15 * T;
       const legsUp = easy || (P(s.ankle).y < P(s.hip).y && angle(P(s.hip), P(s.knee), P(s.ankle), aspect) > 140);
-      return { ...hold(lying && forward && armsUp && chestUp && legsUp && faceDir(pts, s) !== 'up'), view };
+      return { ...hold(lying && forward && armsUp && chestUp && legsUp && faceDir(pts, s, aspect) !== 'up'), view };
     }
     case 'sideplank': {
       // Seen with chest or back toward the camera, the shoulders are stacked one above the other.
@@ -1545,7 +1865,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       // Moving the arms past the hips drags the hip points, not the shoulders. Frames where a leg
       // point jumped change nothing.
       const steady = !jumping(state.lmSmooth, FRONT_LEG_PARTS);
-      const dropped = (k: number, feetY: number) => bodyDrop(state.stand, avg(P(L.hip).y, P(R.hip).y), P(s.shoulder).y, feetY, steady && k > 150, 0.12);
+      const dropped = (k: number, feetY: number) => bodyDrop(state.stand, avg(P(L.hip).y, P(R.hip).y), P(s.shoulder).y, feetY, steady && k > 150, 0.12, n);
       if (easy) {
         // Split squat, both feet on the floor: like lunges, the more bent knee counts. Only in a
         // split stance (feet more than 0.6 shin lengths apart, about level), so lifting a knee while
@@ -1557,7 +1877,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
         const d = dropped(k, Math.max(P(L.ankle).y, P(R.ankle).y));
         const next = { ...base, bodyVisible: true, smooth: a, view, stand: d.stand };
         if (!steady) return next;
-        return stance ? hysteresis(next, d.real ? a : Math.max(a, 115), 115, 150) : next;
+        return stance ? hysteresis(next, d.real ? a : Math.max(a, 115), 115, 150, bodyHeight(pts, Math.max(P(L.ankle).y, P(R.ankle).y))) : next;
       }
       // Bulgarian: the rear foot is up on a bench, so its knee stays bent all the time. The front
       // leg is the one with the lower ankle; the rear ankle must be clearly raised (> 0.2 shin lengths),
@@ -1570,7 +1890,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const d = dropped(k, P(front.ankle).y);
       const next = { ...base, bodyVisible: true, smooth: a, view, stand: d.stand };
       if (!steady) return next;
-      return raised ? hysteresis(next, d.real ? a : Math.max(a, 105), 105, 150) : next;
+      return raised ? hysteresis(next, d.real ? a : Math.max(a, 105), 105, 150, bodyHeight(pts, P(front.ankle).y)) : next;
     }
     case 'pistol': {
       // One-leg squat. Standing leg = the one with the lower ankle; the free foot must be clearly
@@ -1586,19 +1906,19 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       // hips (see bodyDrop), learned while the standing leg is straight; jumping leg points change nothing.
       const steady = !jumping(state.lmSmooth, FRONT_LEG_PARTS);
       const shoulderY = view === 'front' ? avg(P(L.shoulder).y, P(R.shoulder).y) : P(s.shoulder).y;
-      const dropped = (standing: boolean) => bodyDrop(state.stand, avg(P(L.hip).y, P(R.hip).y), shoulderY, P(st.ankle).y, steady && standing, 0.12);
+      const dropped = (standing: boolean) => bodyDrop(state.stand, avg(P(L.hip).y, P(R.hip).y), shoulderY, P(st.ankle).y, steady && standing, 0.12, n);
       if (view === 'front') {
         // Head-on: hip height above the standing ankle as a share of the player's own standing value
         // (as for squats, learned while the standing thigh is upright).
         const raw = (P(st.ankle).y - avg(P(L.hip).y, P(R.hip).y)) / shoulderWidth(pts, aspect);
         const standing = (P(st.knee).y - avg(P(L.hip).y, P(R.hip).y)) / shin > 0.85;
-        const standRef = learnStand(state.standRef, raw, standing && steady);
+        const standRef = learnStand(state.standRef, raw, standing && steady, n);
         const h = ema(raw / (standRef ?? STAND_HIP_SW));
         const d = dropped(standing);
         const next = { ...base, bodyVisible: true, smooth: h, view, standRef, stand: d.stand };
         const down = easy ? 0.7 : 0.55;
         if (!steady || (h < down && !lifted)) return next;
-        return hysteresis(next, d.real ? h : Math.max(h, down), down, 0.85);
+        return hysteresis(next, d.real ? h : Math.max(h, down), down, 0.85, bodyHeight(pts, P(st.ankle).y));
       }
       const k = angle(P(st.hip), P(st.knee), P(st.ankle), aspect);
       const a = ema(k);
@@ -1606,7 +1926,7 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const next = { ...base, bodyVisible: true, smooth: a, view, stand: d.stand };
       const down = easy ? 100 : 80;
       if (!steady || (a < down && !lifted)) return next;
-      return hysteresis(next, d.real ? a : Math.max(a, down), down, 150);
+      return hysteresis(next, d.real ? a : Math.max(a, down), down, 150, bodyHeight(pts, P(st.ankle).y));
     }
     case 'jumpsquats': {
       // A rep = a squat (side: knee below 120°, front: hips below 0.8 of the standing height),
@@ -1621,16 +1941,19 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       if (miss.length) return lost(miss, { view });
       const steady = !jumping(state.lmSmooth, FRONT_LEG_PARTS);
       const ankleY = view === 'front' ? avg(P(L.ankle).y, P(R.ankle).y) : P(s.ankle).y;
-      const floor = state.floor === undefined || ankleY > state.floor ? ankleY : state.floor + 0.02 * (ankleY - state.floor);
+      const floor = state.floor === undefined || ankleY > state.floor ? ankleY : state.floor + rate(0.02, n) * (ankleY - state.floor);
       const leg = dist(P(s.hip), P(s.ankle), aspect);
       const airborne = ankleY < floor - 0.1 * leg;
       let deep: boolean;
       let standing: boolean;
       let standRef = state.standRef;
+      let thighRef = state.thighRef;
       if (view === 'front') {
         const raw = hipOverAnkles(pts, aspect);
-        standing = !airborne && Math.min(...thighDrops(pts, aspect)) > 0.85;
-        standRef = learnStand(standRef, raw, standing && steady);
+        const drops = thighDrops(pts, aspect);
+        thighRef = learnThigh(thighRef, Math.min(...drops), steady && !airborne);
+        standing = !airborne && thighStanding(drops, thighRef);
+        standRef = learnStand(standRef, raw, standing && steady, n);
         deep = raw / (standRef ?? STAND_HIP_SW) < 0.8;
       } else {
         const k = angle(P(s.hip), P(s.knee), P(s.ankle), aspect);
@@ -1639,12 +1962,14 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       }
       const shoulderY = view === 'front' ? avg(P(L.shoulder).y, P(R.shoulder).y) : P(s.shoulder).y;
       const hipY = view === 'front' ? avg(P(L.hip).y, P(R.hip).y) : P(s.hip).y;
-      const d = bodyDrop(state.stand, hipY, shoulderY, ankleY, standing && steady, 0.12);
-      const next = { ...base, bodyVisible: true, view, floor, standRef, stand: d.stand };
+      const d = bodyDrop(state.stand, hipY, shoulderY, ankleY, standing && steady, 0.12, n);
+      const next = { ...base, bodyVisible: true, view, floor, standRef, thighRef, stand: d.stand };
       if (!steady) return next;
       // "down" = squatted; the rep completes in the air
       const v = pseudo(deep && d.real, airborne);
-      return hysteresis({ ...next, smooth: v }, v, 45, 135);
+      // Rise check (see hysteresis): in the jump hips and shoulders rise above the floor too, so an
+      // ankle point jumping up while squatting does not end the rep.
+      return hysteresis({ ...next, smooth: v }, v, 45, 135, bodyHeight(pts, floor));
     }
     case 'handstand': {
       const view = seen;
@@ -1713,7 +2038,8 @@ function detect(state: ScanState, pts: Point[], t: number, aspect: number, easy:
       const toeY = P(s.toe).y;
       const h = { hip: toeY - P(s.hip).y, shoulder: toeY - P(s.shoulder).y };
       const old = state.stand;
-      const stand = upright && lift < 0.1 ? (old ? { hip: old.hip + 0.3 * (h.hip - old.hip), shoulder: old.shoulder + 0.3 * (h.shoulder - old.shoulder) } : h) : old;
+      const k = rate(0.3, n);
+      const stand = upright && lift < 0.1 ? (old ? { hip: old.hip + k * (h.hip - old.hip), shoulder: old.shoulder + k * (h.shoulder - old.shoulder) } : h) : old;
       const min = (easy ? 0.07 : 0.1) * foot;
       const rose = !!stand && h.hip - stand.hip > min && h.shoulder - stand.shoulder > min;
       const v = pseudo(lift > (easy ? 0.22 : 0.28) && rose, lift < 0.1);
