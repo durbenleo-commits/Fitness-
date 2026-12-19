@@ -56,6 +56,8 @@ export function SettingsView({ game }: { game: Game }) {
 
       <VariantsSection game={game} />
 
+      <SoundSection game={game} />
+
       <ReadingSection game={game} />
 
       <ProofSection />
@@ -201,6 +203,22 @@ function GearSection({ game }: { game: Game }) {
         </button>
       )}
     </fieldset>
+  );
+}
+
+function SoundSection({ game }: { game: Game }) {
+  const profile = game.state.profile!;
+  return (
+    <div className="field">
+      <span>Kamera</span>
+      <label className="check">
+        <input type="checkbox" checked={profile.scanSound !== false} onChange={(e) => game.updateProfile({ scanSound: e.target.checked })} />
+        <span>
+          Ton beim Zählen
+          <small>Kurzer Ton bei jeder Wiederholung</small>
+        </span>
+      </label>
+    </div>
   );
 }
 

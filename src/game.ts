@@ -300,6 +300,7 @@ export interface Profile {
   cameraRequired?: boolean; // exercises the camera can count must be done in front of it
   easyVariants?: boolean; // hand out easier variants where there is one; missing = false
   reading?: boolean; // daily reading quest; missing = true
+  scanSound?: boolean; // short sounds in the camera scanner; normalize() fills true
   trainingGoal?: string; // locked exercise the player works towards (see mastery.ts); extras then include its prerequisites
 }
 
@@ -1128,6 +1129,7 @@ export function normalize(s: GameState): GameState {
     const { trainingGoal: _drop, ...rest } = n.profile;
     n.profile = rest;
   }
+  if (n.profile && typeof n.profile.scanSound !== 'boolean') n.profile = { ...n.profile, scanSound: true };
   return n;
 }
 
