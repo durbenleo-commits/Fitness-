@@ -355,102 +355,135 @@ export function smoothLandmarks(prev: LandmarkFilter | undefined, raw: Point[], 
 // ---------- push-ups head-on ----------
 
 /**
- * What the head-on push-up counter has learned about the player (kept in the scan state):
- * - `sw`: shoulder width in the image, followed slowly on frames at the top. Depth is measured in
- *   it instead of the shoulder width of each frame, which shakes and grows a little at the bottom;
- * - `top`: the player's own depth with straight arms (see frontPushupStep);
- * - `hands`: where both wrists and the shoulder line were at the last frame at the top.
+ * What the head-on push-up counter has learned about the player at the top (straight arms), kept
+ * in the scan state. Heights are image y (larger = lower in the picture):
+ * - `y`: the shoulder line, `sw`: the shoulder width there (the unit of every depth), `nose`: the
+ *   nose there (when seen);
+ * - `t`: the last frame near the top, `seenT`: the last frame the counter could use;
+ * - `hands`: both wrists at the top, only when both were clearly seen there (curl guard).
  */
 export interface PushupRef {
+  y: number;
   sw: number;
-  top?: number;
-  hands?: { l: Point; r: Point; shoulderY: number };
+  nose?: number;
+  t: number;
+  seenT: number;
+  hands?: { l: Point; r: Point };
 }
 
 /** Head-on, wrists and elbows near the floor are often reported a bit less sure than the shoulders. */
 const ARM_VIS = 0.4;
-/** Default depth with straight arms until the player's own is known: arm length (about 1.5 shoulder widths). */
-const PUSHUP_TOP = 1.5;
+/** Head-on push-ups use the wrists only as extra evidence, and only when both are this sure. */
+const WRIST_SEEN = 0.6;
 /**
- * The player's own top is kept within these (arm length in shoulder widths; most adults 1.4–2.0,
- * with short arms and broad shoulders about 1.0, long arms and narrow shoulders up to about 2.4),
- * and only learned from frames at least PUSHUP_LEARN deep.
+ * Head-on push-up depths, as the drop of the shoulder line below the player's own top in learned
+ * shoulder widths (see frontPushupStep): 'down' from PUSH_DOWN, or from PUSH_MIN when the nose has
+ * dropped by PUSH_NOSE as well; 'up' again below PUSH_UP. Between PUSH_PARTIAL and 'down' and back
+ * up is "too shallow".
  */
-const PUSHUP_TOP_MIN = 1.0;
-const PUSHUP_TOP_MAX = 2.4;
-const PUSHUP_LEARN = 0.9;
+const PUSH_DOWN = 0.45;
+const PUSH_MIN = 0.25;
+const PUSH_NOSE = 0.6;
+const PUSH_UP = 0.15;
+const PUSH_PARTIAL = 0.25;
+/** The shoulders have been lower than the top this long: the phone or the player moved, the top follows down. */
+const PUSH_TOP_HOLD_MS = 4000;
+/**
+ * Frames the counter cannot use (the head hides the shoulders at the bottom, the model loses the
+ * body for a moment) keep the rep going for this long; after a longer gap everything starts over.
+ */
+const PUSH_GAP_MS = 1500;
+/** A frame is only used when its shoulder width is within these shares of the learned one (else the model mixed up the points). */
+const PUSH_SW_MIN = 0.7;
+const PUSH_SW_MAX = 1.4;
 
 /**
  * One frame of a push-up seen head-on (phone on the floor in front of the head), on smoothed
- * landmarks. Only shoulders, elbows and wrists are needed; the hips hide behind the head and
- * shoulders here and MediaPipe often guesses them, so they are only used to refuse a frame when
- * both are clearly seen (visibility > 0.5) and hang more than 1.0 shoulder width below the
- * shoulders (standing: about 1.3; top of a knee push-up: about 0.9).
+ * landmarks. Counted from the shoulders, which every model tracks well head-on; the arms are often
+ * hidden or guessed at the bottom (the head covers them, the hands lie at the picture's edge), so
+ * wrists and elbows are only extra evidence when clearly seen.
  *
- * Depth = vertical shoulder-to-wrist distance in shoulder widths. With the phone looking straight
- * ahead this is (shoulder height - hand height) / shoulder width, whatever the phone's height: about
- * 1.5 with straight arms (arm length), about 0.75 with the elbows bent at 90° (shoulders about one
- * forearm above the hands), about 1.0 at a 110° bend (0.75 + 0.75 x cos 70°) and about 0.35 with
- * the chest near the floor. The old fixed "down below 0.75" sat exactly at a 90° bend, so normal
- * push-ups often never counted as "down". Now the thresholds follow the player's own top (`top`,
- * PUSHUP_TOP_MIN–PUSHUP_TOP_MAX): down below 0.68 x top (1.02 at 1.5, an elbow bend of about 110°), up above 0.82 x top
- * (1.23, about 130°), so half reps (about 1.07 and up) still do not count and the gap keeps jitter
- * from counting twice. Going below 0.75 x top (1.13) and back up without reaching down sets the
- * "too shallow" hint (see markShallow).
+ * Depth = how far the shoulder line has dropped below the player's own top, in the shoulder width
+ * at the top (both learned, see PushupRef). Measured on real head-on recordings, a full push-up drops
+ * the shoulder line by about 0.5–0.65 shoulder widths; often the model loses the shoulders before
+ * the bottom (the head moves in front of them) and only about 0.35 is seen. The head drops more and
+ * stays visible: about 0.8 shoulder widths. So 'down' is a drop of PUSH_DOWN, or of PUSH_MIN with the
+ * nose down by PUSH_NOSE; 'up' is back within PUSH_UP of the top, and the shoulders must really have
+ * come back up (rise check, see hysteresis). A half push-up (elbows about 125°) drops the shoulders
+ * by about 0.43 and the nose by about 0.43 and only sets the "too shallow" hint.
  *
- * Without the hips, standing and curling the arms looks alike (wrists below the shoulders, coming
- * up toward them). The difference: in a push-up the hands stay on the floor and the shoulders move;
- * in a curl the shoulders stay and the hands move. So, like the pull-up's `hang`, the hand and
- * shoulder positions are taken at the top, and a frame only counts while both wrists stay within
- * 0.35 shoulder widths of there; "down" also needs the shoulders to have dropped since the top by
- * 0.27 x top, at most 0.4 shoulder widths (a 110° push-up drops them by about 0.5, a 90° one by about
- * 0.75; at down the drop is 0.32 x top, so a low top of 1.2 still fits). Further checks: shoulders
- * roughly level (tilt < 25°) and the hands below the shoulders and not above the elbows (by more than
- * 0.1 shoulder widths). Elbows flaring out could back this up, but head-on the arm is foreshortened
- * and MediaPipe's elbow is unreliable there, so it is not used.
+ * The top follows the shoulders up at once and down only slowly while near it; after PUSH_TOP_HOLD_MS
+ * lower (phone moved) it follows them down. Frames the counter cannot use (shoulders not seen, the
+ * shoulder width far off the learned one, posture checks failed) change nothing, so a rep goes on
+ * across a short gap at the bottom; after PUSH_GAP_MS without a usable frame everything starts over.
+ *
+ * Not a push-up (frame not used):
+ * - shoulders tilted 25° or more;
+ * - nose more than 0.5 shoulder widths above the shoulders (upright; head-on lying it is about level
+ *   to 0.4 above), hips clearly seen more than 1.2 below them, knees clearly seen more than 2.0
+ *   below them (standing about 1.3 and 2.5–3; on all fours or in a knee push-up the knees are about
+ *   1.5 below);
+ * - when both wrists are clearly seen: a wrist above its shoulder or above its elbow (hands not on
+ *   the floor), a wrist moved more than 0.5 shoulder widths from where it was at the top (curls),
+ *   and for diamond push-ups hands 0.6 shoulder widths or more apart. Not seen, diamond counts
+ *   like a push-up.
+ * Nodding moves the nose but not the shoulders, curls move the hands but not the shoulders: neither
+ * counts.
  */
 function frontPushupStep(state: ScanState, base: ScanState, lm: Point[], aspect: number, diamond: boolean): ScanState {
   const view: BodyView = 'front';
-  const miss = [...missingParts(lm, [L.shoulder, R.shoulder]), ...missingParts(lm, [L.elbow, R.elbow, L.wrist, R.wrist], ARM_VIS)];
+  const miss = missingParts(lm, [L.shoulder, R.shoulder]);
   if (miss.length) return { ...base, bodyVisible: false, inPosition: false, missing: miss, view };
+  const t = base.lastT ?? 0;
   const [ls, rs, le, re, lw, rw] = [lm[L.shoulder], lm[R.shoulder], lm[L.elbow], lm[R.elbow], lm[L.wrist], lm[R.wrist]];
   const sw = dist(ls, rs, aspect) || 0.0001;
-  const ref = state.pushRef;
-  const scale = ref?.sw ?? sw;
   const shoulderY = avg(ls.y, rs.y);
-  const depth = (avg(lw.y, rw.y) - shoulderY) / scale;
-  const top = Math.min(PUSHUP_TOP_MAX, Math.max(PUSHUP_TOP_MIN, ref?.top ?? PUSHUP_TOP));
-  const [down, up] = [FRONT_DOWN * top, FRONT_UP * top];
+  const nose = vis(lm[NOSE]) > 0.5 ? lm[NOSE].y : undefined;
+  const next: ScanState = { ...base, bodyVisible: true, inPosition: false, view };
+  // After a long gap (or at the start) the top is learned anew from this frame; a rep in progress is lost.
+  const fresh = !state.pushRef || t - state.pushRef.seenT > PUSH_GAP_MS;
+  const ref = fresh ? undefined : state.pushRef;
+  const scale = ref?.sw ?? sw;
 
   const level = tilt(ls, rs, aspect) < 25;
-  const handsDown = ([[ls, le, lw], [rs, re, rw]] as const).every(([s, e, w]) => w.y > s.y && w.y > e.y - 0.1 * scale);
-  const hipsSeen = vis(lm[L.hip]) > 0.5 && vis(lm[R.hip]) > 0.5;
-  const hipsOk = !hipsSeen || avg(lm[L.hip].y, lm[R.hip].y) < shoulderY + 1.0 * scale;
-  // Diamond push-ups: the hands close together under the chest (less than 0.6 shoulder widths apart).
-  const narrow = !diamond || Math.abs(lw.x - rw.x) * aspect < 0.6 * scale;
-  const next: ScanState = { ...base, bodyVisible: true, inPosition: false, view, smooth: depth };
-  if (!(level && handsDown && hipsOk && narrow)) return next;
+  const sane = !ref || (sw > PUSH_SW_MIN * ref.sw && sw < PUSH_SW_MAX * ref.sw);
+  const hipsLow = visible(lm, [L.hip, R.hip]) && avg(lm[L.hip].y, lm[R.hip].y) > shoulderY + 1.2 * scale;
+  const kneesLow = visible(lm, [L.knee, R.knee]) && avg(lm[L.knee].y, lm[R.knee].y) > shoulderY + 2.0 * scale;
+  const headHigh = nose !== undefined && nose < shoulderY - 0.5 * scale;
+  const wrists = vis(lw) > WRIST_SEEN && vis(rw) > WRIST_SEEN;
+  const handsDown = !wrists || ([[ls, le, lw], [rs, re, rw]] as const).every(([s, e, w]) => w.y > s.y && (vis(e) <= ARM_VIS || w.y > e.y - 0.1 * scale));
+  const narrow = !diamond || !wrists || Math.abs(lw.x - rw.x) * aspect < 0.6 * scale;
+  (globalThis as any).__dbg = `lvl${+level} sane${+sane}(${(sw/scale).toFixed(2)}) hipL${+hipsLow} kneeL${+kneesLow} headH${+headHigh} hands${+handsDown} nar${+narrow} fresh${+fresh}`; // DBG
+  if (!(level && sane && !hipsLow && !kneesLow && !headHigh && handsDown && narrow)) return next;
 
-  // Learn from this frame (in the push-up position only). The top jumps up fast and sinks slowly,
-  // and only from frames near the top (above 0.88 x top), so the way down does not pull it.
-  const hands = ref?.hands;
-  const still = !hands || (dist(lw, hands.l, aspect) < 0.35 * scale && dist(rw, hands.r, aspect) < 0.35 * scale);
-  const dropped = !!hands && (shoulderY - hands.shoulderY) / scale > Math.min(0.4, 0.27 * top);
-  const atTop = depth >= 0.92 * top;
-  const n = frameUnits((base.lastT ?? 0) - (state.lastT ?? base.lastT ?? 0));
-  const learnedTop =
-    depth < PUSHUP_LEARN ? ref?.top : ref?.top === undefined ? depth : depth > ref.top ? ref.top + rate(0.3, n) * (depth - ref.top) : depth > 0.88 * ref.top ? ref.top + rate(0.03, n) * (depth - ref.top) : ref.top;
+  const top: PushupRef = ref ?? { y: shoulderY, sw, nose, t, seenT: t };
+  // A fresh start after a gap clears the rep in progress.
+  const from: ScanState = fresh && state.pushRef ? { ...next, phase: 'unknown', track: undefined, rise: undefined, dip: undefined } : next;
+  const drop = (shoulderY - top.y) / top.sw;
+  const noseDrop = nose !== undefined && top.nose !== undefined ? (nose - top.nose) / top.sw : 0;
+  const still = !top.hands || !wrists || (dist(lw, top.hands.l, aspect) < 0.5 * top.sw && dist(rw, top.hands.r, aspect) < 0.5 * top.sw);
+
+  // Learn the top: up at once, down slowly while near it, and after PUSH_TOP_HOLD_MS lower all the way.
+  const n = frameUnits(t - (state.lastT ?? t));
+  const near = drop < PUSH_UP;
+  const k = drop < 0 ? rate(0.5, n) : near || t - top.t > PUSH_TOP_HOLD_MS ? rate(0.05, n) : 0;
+  const kw = near ? rate(0.2, n) : k;
   const pushRef: PushupRef = {
-    sw: !ref ? sw : atTop ? ref.sw + rate(0.2, n) * (sw - ref.sw) : ref.sw,
-    top: learnedTop,
-    hands: atTop ? { l: { x: lw.x, y: lw.y }, r: { x: rw.x, y: rw.y }, shoulderY } : hands,
+    y: top.y + k * (shoulderY - top.y),
+    sw: top.sw + kw * (sw - top.sw),
+    nose: nose === undefined ? top.nose : top.nose === undefined ? nose : top.nose + kw * (nose - top.nose),
+    t: near ? t : top.t,
+    seenT: t,
+    hands: near ? (wrists ? { l: { x: lw.x, y: lw.y }, r: { x: rw.x, y: rw.y } } : undefined) : top.hands,
   };
-  if (!still) return { ...next, pushRef };
-  // Without the shoulders going down, the depth may not reach "down" (curling hands toward them).
-  const v = dropped ? depth : Math.max(depth, down);
-  // Rise check (see hysteresis): the shoulders themselves come back up, not only the depth ratio.
-  const counted = hysteresis({ ...next, inPosition: true, pushRef }, v, down, up, -shoulderY);
-  return markShallow(state, counted, v, FRONT_PARTIAL * top, up);
+  (globalThis as any).__dbg += ` drop${drop.toFixed(2)} nose${noseDrop.toFixed(2)} still${+still}`; // DBG
+  if (!still) return { ...from, pushRef };
+  // The nose only helps once the shoulders themselves are clearly down (nodding alone never counts).
+  const depth = drop >= PUSH_MIN ? Math.max(drop, noseDrop * (PUSH_DOWN / PUSH_NOSE)) : drop;
+  const v = -depth;
+  // Rise check (see hysteresis): the shoulders themselves come back up.
+  const counted = hysteresis({ ...from, inPosition: true, smooth: v, pushRef }, v, -PUSH_DOWN, -PUSH_UP, -shoulderY);
+  return markShallow(from, counted, v, -PUSH_PARTIAL, -PUSH_UP);
 }
 
 /**
@@ -498,11 +531,6 @@ function frontLegRaiseStep(state: ScanState, base: ScanState, lm: Point[], aspec
   return lying ? hysteresis(next, v, 1 - upShare, 1 - LIFT_DOWN) : next;
 }
 
-/** Head-on push-up thresholds, as shares of the player's top (see frontPushupStep). */
-const FRONT_DOWN = 0.68;
-const FRONT_UP = 0.82;
-/** Halfway between up and down: going below it and back up without reaching down is "too shallow". */
-const FRONT_PARTIAL = 0.75;
 /** Push-ups from the side: elbow angle down below 110° (about Leo's real depth), up above 150°. */
 const SIDE_DOWN = 110;
 const SIDE_UP = 150;
