@@ -116,28 +116,17 @@ android/             Capacitor-Projekt; android/app/questfit.keystore = Signatur
 
 ## Arbeitsweise und Modell-Wahl
 
-**Kernregeln**
-1. Mach die Arbeit nie selbst. Schick immer einen Sub-Agenten.
-2. Nimm kein Fable, wenn Fable extra kostet. Dann ist Opus 5.5 das gute Modell, Sonnet 5.5
-   und Haiku 5.5 sind die schwachen.
+Leo will Tokens sparen (Dezember 2026: das 5-Stunden-Limit war nach einem Abend mit vielen Agenten voll).
 
-**Wer plant, wer ausführt, wer prüft**
-- Planen: Der Haupt-Chat plant. Er teilt die Aufgabe in kleine Schritte und gibt
-  jedem Sub-Agenten einen klaren Auftrag (Ziel, Dateien, wann es fertig ist).
-- Ausführen: Sub-Agenten machen die Arbeit. Ein Sub-Agent pro Schritt. Zwei
-  Sub-Agenten ändern nie gleichzeitig dieselbe Datei.
-- Prüfen: Ein anderer Sub-Agent prüft das Ergebnis, nicht der, der es gebaut hat.
-  Erst danach sagt der Haupt-Chat „fertig“.
-
-**Welches Modell**
-- Haiku 5.5 (schwach): ganz einfache Aufgaben, zum Beispiel Dateien suchen und lesen.
-- Sonnet 5.5 (schwach): leichte Aufgaben, zum Beispiel kleine Änderungen, Texte,
-  einfache Prüfungen.
-- Opus 5.5 (gut): schwere Aufgaben, zum Beispiel große Umbauten, schwierige Fehler oder
-  neue Systeme planen.
-- Fable nur, wenn es nichts extra kostet.
-- Im Zweifel zuerst ein schwaches Modell. Reicht das nicht, neu mit Opus 5.5 starten.
-
-**Melden**
-- Der Haupt-Chat sagt Leo kurz, welcher Agent mit welchem Modell was gemacht hat
-  und was geprüft wurde.
+- **Selbst arbeiten ist der Normalfall.** Kleine und mittlere Aufgaben macht der Haupt-Chat direkt.
+- **Sub-Agenten nur, wenn Leo es verlangt** oder eine Aufgabe wirklich groß ist (z. B. ein ganzes neues
+  System). Jeder Agent liest das Projekt neu ein und kostet viel.
+- **Kein eigener Prüf-Agent für jede Änderung.** `npm test` und `npm run build` reichen. Ein zweiter
+  Prüfer nur bei riskanten Änderungen am Spielstand oder an der Zählung, und nur nach Rückfrage.
+- **Große Dateien nicht ganz lesen.** `src/pose.ts` und `src/pose.test.ts` haben über 1.000 Zeilen:
+  mit `grep` die Stelle suchen und nur den Abschnitt lesen. Videos nicht mehrfach in Bilder zerlegen.
+- **Tests gezielt.** Erst nur die betroffene Testdatei (`npx vitest run src/pose.test.ts`), die ganze
+  Suite einmal vor dem Push.
+- **Modell:** Wenn doch ein Agent nötig ist, zuerst Sonnet 5.5; Opus 5.5 nur für schwere Fehler.
+  Kein Fable, wenn es extra kostet.
+- **Melden:** Leo kurz sagen, was gemacht und was getestet wurde.
